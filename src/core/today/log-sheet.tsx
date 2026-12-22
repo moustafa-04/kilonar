@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { today } from '@/core/dates';
@@ -18,7 +19,21 @@ import { loadQuickLogs, loggable, type QuickLogNow, quickLogsOf, quickLogTables 
 /** A form takes the color of the tab its number lives on. */
 const FORM_TINTS: Partial<Record<ColorName, Tint>> = { energy: 'food', training: 'gym' };
 
+const SLIDE = { duration: 240, easing: Easing.out(Easing.cubic) };
+
 const close = () => (router.canGoBack() ? router.back() : router.replace('/today'));
+
+/**
+ * Up from below the screen. Not with `entering`: that animates to a place
+ * measured at the start, and a form that has its data a moment later is
+ * taller by then, so the sheet would stop half open.
+ */
+function useSlideUp() {
+  const { height } = useWindowDimensions();
+  const below = useSharedValue(height);
+  useEffect(() => below.set(withTiming(0, SLIDE)), [below]);
+  return useAnimatedStyle(() => ({ transform: [{ translateY: below.get() }] }));
+}
 
 /**
  * The logging sheet, over any screen: everything that can be written down by
@@ -32,13 +47,12 @@ export function LogSheet({ modules }: { modules: readonly AppModule[] }) {
   const logs = loggable(quickLogsOf(modules, useFeatures()));
   const chosen = logs.find((l) => l.id === item && l.Form);
   const Form = chosen?.Form;
+  const slide = useSlideUp();
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.fill}>
       <Pressable accessibilityRole="button" accessibilityLabel={coreText.log.close} onPress={close} style={styles.backdrop} />
-      <Animated.View
-        entering={SlideInDown.duration(240)}
-        style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: insets.bottom + spacing.lg }]}>
+      <Animated.View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: insets.bottom + spacing.lg }, slide]}>
         <View style={styles.header}>
           {chosen ? (
             <Pressable

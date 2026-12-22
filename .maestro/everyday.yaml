@@ -16,6 +16,7 @@ name: An ordinary day
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: workout-2-ticked
 # A number is typed over, not added to.
+- scrollUntilVisible: { element: { text: 'kg 3', index: 0 }, direction: DOWN }
 - tapOn: { text: 'kg 3', index: 0 }
 - inputText: '90'
 - extendedWaitUntil: { visible: '90', timeout: 5000 }

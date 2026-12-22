@@ -43,11 +43,17 @@ $env:KILONAR_PASSWORD = (Get-Content $passwordFile -Raw).Trim()
 & $keytool -list -v -keystore $keystore -alias kilonar -storepass:env KILONAR_PASSWORD |
   Select-String 'SHA1:', 'SHA256:' | ForEach-Object { $_.Line.Trim() } | Set-Content -Path $fingerprints -Encoding ascii
 
-[Convert]::ToBase64String([IO.File]::ReadAllBytes($keystore)) | gh secret set ANDROID_KEYSTORE --repo $Repo
-if ($LASTEXITCODE -ne 0) { throw 'GitHub did not take the key.' }
-$env:KILONAR_PASSWORD | gh secret set ANDROID_KEYSTORE_PASSWORD --repo $Repo
-if ($LASTEXITCODE -ne 0) { throw 'GitHub did not take the password.' }
 $env:KILONAR_PASSWORD = $null
+
+# Straight from files: what PowerShell pipes can begin with a byte order mark, and GitHub would keep it as part of the secret.
+$forGitHub = Join-Path $Folder 'keystore-base64.txt'
+Set-Content -Path $forGitHub -Value ([Convert]::ToBase64String([IO.File]::ReadAllBytes($keystore))) -Encoding ascii
+cmd /c "gh secret set ANDROID_KEYSTORE --repo $Repo < `"$forGitHub`""
+$failed = $LASTEXITCODE -ne 0
+Remove-Item $forGitHub
+if ($failed) { throw 'GitHub did not take the key.' }
+cmd /c "gh secret set ANDROID_KEYSTORE_PASSWORD --repo $Repo < `"$passwordFile`""
+if ($LASTEXITCODE -ne 0) { throw 'GitHub did not take the password.' }
 
 Write-Host ''
 Get-Content $fingerprints

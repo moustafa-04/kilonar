@@ -27,9 +27,9 @@ import { FeaturesList } from './features-list';
 const t = coreText.settings;
 
 /**
- * "تحديث 25 تشرين الأول" when running a downloaded update, null for the
- * build's own code. Loaded guarded: a build without expo-updates doesn't
- * have its native module, and a plain import would crash it.
+ * "Update of 25 Oct" when running a downloaded update, null for the build's
+ * own code. Loaded guarded: a build without expo-updates doesn't have its
+ * native module, and a plain import would crash it.
  */
 function updateLabel(): string | null {
   try {

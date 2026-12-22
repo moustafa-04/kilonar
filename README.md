@@ -45,6 +45,8 @@ In the project's own test, an invented person burns 8% less than the formulas sa
 
 And four extras for those who need them, off until you turn them on: **Ramadan mode** (calories over iftar and suhoor, water in between, prayer times for your city), a **digestion and bloating log** with a summary for the doctor, a **strength goal** with an arrival date, and a **creatine trial** that takes its water out of your weight.
 
+Units are metric: kilograms, centimetres and litres.
+
 ## Install
 
 1. Download the APK from the [latest release](https://github.com/moustafa-04/kilonar/releases/latest) on your phone and open it.

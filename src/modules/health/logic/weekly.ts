@@ -21,6 +21,8 @@ export interface WeekChange extends WeekAverage {
 
 /** An average of fewer mornings than this moves too much with water to judge a week by. */
 const MIN_JUDGED_DAYS = 3;
+/** Water alone moves a week's average this much, in % of the weight; the target band is narrower than that. */
+const WEEK_NOISE_PCT = 0.3;
 
 /** Average weight per calendar week, oldest week first. */
 export function weeklyAverages(weighIns: readonly WeighIn[], weekStartDay: Weekday): WeekAverage[] {
@@ -47,9 +49,9 @@ export function withWeeklyChange(weeks: readonly WeekAverage[]): WeekChange[] {
   });
 }
 
-/** Whether a week's change was on target; null in the program's first weeks, or with too few mornings on either side. */
+/** Whether a week's change was on target, give or take the water; null in the program's first weeks, or with too few mornings on either side. */
 export function weekVerdict(week: WeekChange, program: Pick<Program, 'type' | 'startDate' | 'rateMinPct' | 'rateMaxPct'> | null): Verdict | null {
   if (!program || week.deltaPct === null || week.weekStart < judgedFrom(program)) return null;
   if (Math.min(week.days, week.daysBefore) < MIN_JUDGED_DAYS) return null;
-  return verdictFor(program, week.deltaPct);
+  return verdictFor({ ...program, rateMinPct: program.rateMinPct - WEEK_NOISE_PCT, rateMaxPct: program.rateMaxPct + WEEK_NOISE_PCT }, week.deltaPct);
 }

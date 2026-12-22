@@ -71,4 +71,9 @@ describe('weekVerdict', () => {
     expect(weekVerdict(week('2026-10-24', 7, 2), cut)).toBeNull();
     expect(weekVerdict(week('2026-10-24', 3, 3), cut)).toBe('on_track');
   });
+
+  test('a week a little off the pace is water; one far off is not', () => {
+    const at = (deltaPct: number) => weekVerdict({ ...week('2026-10-24'), deltaPct }, cut);
+    expect([-1.1, -0.95, -0.3, 0.1].map(at)).toEqual(['too_fast', 'on_track', 'on_track', 'too_slow']);
+  });
 });

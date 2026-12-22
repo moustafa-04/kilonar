@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import { Pressable, StyleSheet, type TextInputInstance, View } from 'react-native';
 
+import { NumberInput } from './number-input';
 import { AppText } from './text';
 import { fonts, radius, spacing, useTheme } from './theme';
 
@@ -39,14 +40,12 @@ export function NumberRow({
             </AppText>
           ) : null}
         </View>
-        <TextInput
+        <NumberInput
           ref={input}
           value={value}
           onChangeText={onChange}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          keyboardType="decimal-pad"
-          selectTextOnFocus
           autoFocus={autoFocus}
           maxLength={maxLength}
           placeholder="—"

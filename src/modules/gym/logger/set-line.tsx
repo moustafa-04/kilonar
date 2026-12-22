@@ -1,7 +1,8 @@
 import { useRef } from 'react';
-import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import { Pressable, StyleSheet, type TextInputInstance, View } from 'react-native';
 
 import { Icon } from '@/core/ui/icon';
+import { NumberInput } from '@/core/ui/number-input';
 import { AppText } from '@/core/ui/text';
 import { fonts, radius, spacing, touchTarget, useTheme } from '@/core/ui/theme';
 
@@ -78,24 +79,23 @@ export function SetLine({
         style={({ pressed }) => [styles.number, pressed && { opacity: 0.6 }]}>
         {set.warmup ? <Icon name="fire" size={20} color={colors.warning} /> : <AppText variant="cardTitle" color="textMuted">{number}</AppText>}
       </Pressable>
-      <TextInput
+      <NumberInput
         value={set.weight}
         onChangeText={(weight) => onChange({ ...set, weight })}
-        keyboardType="decimal-pad"
-        selectTextOnFocus
         submitBehavior="submit"
         returnKeyType="next"
         onSubmitEditing={() => count.current?.focus()}
         accessibilityLabel={`${columns.weight} ${number}`}
+        boxStyle={styles.box}
         style={field}
       />
-      <TextInput
+      <NumberInput
         ref={count}
         value={set.reps}
         onChangeText={(reps) => onChange({ ...set, reps })}
         keyboardType="number-pad"
-        selectTextOnFocus
         accessibilityLabel={`${columns.count} ${number}`}
+        boxStyle={styles.box}
         style={field}
       />
       <Pressable
@@ -120,9 +120,8 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   number: { width: 32, alignItems: 'center', justifyContent: 'center', minHeight: 40 },
   head: { flex: 1, textAlign: 'center' },
+  box: { flex: 1, minWidth: 0 },
   field: {
-    flex: 1,
-    minWidth: 0,
     minHeight: touchTarget - 2,
     borderRadius: radius.sm,
     borderWidth: 1,

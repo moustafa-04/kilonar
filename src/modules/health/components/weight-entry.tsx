@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { IsoDate } from '@/core/dates';
 import { useDb } from '@/core/db/db-provider';
 import { parseDecimal } from '@/core/i18n/format';
 import { Button } from '@/core/ui/button';
 import { Icon, type IconName } from '@/core/ui/icon';
+import { NumberInput } from '@/core/ui/number-input';
 import { AppText } from '@/core/ui/text';
 import { fonts, radius, spacing, touchTarget, useTheme } from '@/core/ui/theme';
 
@@ -60,17 +61,16 @@ export function WeightEntry({
       </AppText>
       <View style={styles.stepper}>
         <StepButton icon="minus" label={t.decrease} onPress={() => step(-STEP_KG)} />
-        <TextInput
+        <NumberInput
           value={text}
           onChangeText={(next) => {
             setText(next);
             setError(null);
           }}
-          keyboardType="decimal-pad"
-          selectTextOnFocus
           placeholder="75.0"
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={t.morning}
+          boxStyle={styles.box}
           style={[styles.input, { color: colors.text, backgroundColor: colors.surfaceMuted }]}
         />
         <StepButton icon="plus" label={t.increase} onPress={() => step(STEP_KG)} />
@@ -114,9 +114,8 @@ function StepButton({ icon, label, onPress }: { icon: IconName; label: string; o
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  box: { flex: 1, minWidth: 0 },
   input: {
-    flex: 1,
-    minWidth: 0,
     minHeight: 64,
     borderRadius: radius.md,
     fontSize: 36,

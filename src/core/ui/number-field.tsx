@@ -1,5 +1,6 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { NumberInput } from './number-input';
 import { AppText } from './text';
 import { fonts, radius, spacing, touchTarget, useTheme } from './theme';
 
@@ -23,11 +24,9 @@ export function NumberField({
         {label}
         {unit ? ` (${unit})` : ''}
       </AppText>
-      <TextInput
+      <NumberInput
         value={value}
         onChangeText={onChange}
-        keyboardType="decimal-pad"
-        selectTextOnFocus
         accessibilityLabel={label}
         style={[styles.input, { color: colors.text, backgroundColor: colors.surfaceMuted }]}
       />

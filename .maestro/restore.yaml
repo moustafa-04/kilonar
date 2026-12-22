@@ -4,27 +4,28 @@ name: Restore a backup
 env:
   FILE: kilonar-demo-en.json
 ---
+- runScript: words.js
 - launchApp:
     clearState: true
     permissions: { all: unset }
-- extendedWaitUntil: { visible: I have a backup, timeout: 120000 }
-- tapOn: I have a backup
-- extendedWaitUntil: { visible: Restore from a file, timeout: 10000 }
+- extendedWaitUntil: { visible: '${output.t.restore}', timeout: 120000 }
+- tapOn: ${output.t.restore}
+- extendedWaitUntil: { visible: '${output.t.fromFile}', timeout: 10000 }
 - takeScreenshot: restore-1-backup
-- tapOn: Restore from a file
+- tapOn: ${output.t.fromFile}
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: restore-2-picker
+# The phone's own file picker opens on the recent files, or needs to be shown to the downloads.
 - runFlow:
     when: { notVisible: '${FILE}' }
     commands:
       - tapOn: Show roots
       - waitForAnimationToEnd: { timeout: 3000 }
-      - takeScreenshot: restore-2-roots
       - tapOn: Downloads
       - waitForAnimationToEnd: { timeout: 3000 }
-- tapOn: '${FILE}'
-- extendedWaitUntil: { visible: Restore this backup\?, timeout: 20000 }
+- tapOn: ${FILE}
+- extendedWaitUntil: { visible: '${output.t.confirmTitle}', timeout: 20000 }
 - takeScreenshot: restore-3-confirm
-- tapOn: '(?i)restore'
-- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 60000 }
+- tapOn: ${output.t.confirm}
+- extendedWaitUntil: { visible: '${output.t.hello}', timeout: 60000 }
 - takeScreenshot: restore-4-today

@@ -8,7 +8,8 @@ shift
 
 mkdir -p walk
 adb logcat -c || true
-adb logcat -v time > walk/logcat.txt &
+adb logcat -v time > walk/logcat.txt 2> /dev/null &
+trap 'kill %1' EXIT
 adb install -r "$apk" || exit 1
 for file in demo-*.json; do
   [ -e "$file" ] && adb push "$file" "/sdcard/Download/kilonar-$file"

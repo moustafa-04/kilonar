@@ -1,55 +1,56 @@
-# A new person: the four questions, the target, then the first things logged.
+# A new person: the four questions, the target, then the first thing logged.
 appId: io.github.moustafa04.kilonar
 name: First run
 ---
+- runScript: words.js
 - launchApp:
     clearState: true
     permissions: { all: unset }
-- extendedWaitUntil: { visible: Start, timeout: 120000 }
+- extendedWaitUntil: { visible: '${output.t.start}', timeout: 120000 }
 - takeScreenshot: first-1-welcome
-- tapOn: Start
+- tapOn: ${output.t.start}
 
-- extendedWaitUntil: { visible: Male, timeout: 10000 }
-- tapOn: Male
-- tapOn: { text: Year of birth, index: 1 }
+- extendedWaitUntil: { visible: '${output.t.male}', timeout: 10000 }
+- tapOn: ${output.t.male}
+- tapOn: ${output.t.birthYear}
 - inputText: '1994'
-- tapOn: Height \(cm\)
+- tapOn: ${output.t.height}
 - inputText: '178'
-- tapOn: Weight today \(kg\)
+- tapOn: ${output.t.weight}
 - inputText: '92'
 - takeScreenshot: first-2-about
 - hideKeyboard
-- tapOn: Next
+- tapOn: ${output.t.next}
 
-- extendedWaitUntil: { visible: Lose fat, timeout: 10000 }
-- tapOn: Lose fat
+- extendedWaitUntil: { visible: '${output.t.cut}', timeout: 10000 }
+- tapOn: ${output.t.cut}
+- waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: first-3-goal
-- scrollUntilVisible: { element: Next, direction: DOWN }
-- tapOn: Next
+- scrollUntilVisible: { element: '${output.t.next}', direction: DOWN }
+- tapOn: ${output.t.next}
 
-- extendedWaitUntil: { visible: Mostly sitting, timeout: 10000 }
-- tapOn: Mostly sitting
+- extendedWaitUntil: { visible: '${output.t.sitting}', timeout: 10000 }
+- tapOn: ${output.t.sitting}
 - tapOn: '3'
 - takeScreenshot: first-4-day
-- tapOn: Next
+- tapOn: ${output.t.next}
 
-- extendedWaitUntil: { visible: Remind me, timeout: 15000 }
+- extendedWaitUntil: { visible: '${output.t.remind}', timeout: 15000 }
 - takeScreenshot: first-5-tracking
-- tapOn: Next
+- tapOn: ${output.t.next}
 
-- extendedWaitUntil: { visible: Open the app, timeout: 15000 }
+- extendedWaitUntil: { visible: '${output.t.open}', timeout: 15000 }
 - takeScreenshot: first-6-plan
-- tapOn: Open the app
-- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 15000 }
+- tapOn: ${output.t.open}
+- extendedWaitUntil: { visible: '${output.t.hello}', timeout: 15000 }
 - takeScreenshot: first-7-today
 
-# A meal from the plate on the bar.
 - openLink: kilonar:///log?item=health.food
-- extendedWaitUntil: { visible: Add, timeout: 10000 }
+- extendedWaitUntil: { visible: '${output.t.add}', timeout: 10000 }
 - takeScreenshot: first-8-meal
 
 # Closing the app and opening it again keeps everything and doesn't ask again.
 - stopApp
-- launchApp: { clearState: false, stopApp: true }
-- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 60000 }
+- launchApp
+- extendedWaitUntil: { visible: '${output.t.hello}', timeout: 60000 }
 - takeScreenshot: first-9-reopened

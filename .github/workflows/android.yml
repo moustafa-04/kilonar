@@ -69,7 +69,7 @@ jobs:
           - api: 26
             flows: first-run
           - api: 36
-            flows: first-run restore tour import everyday first-run:ar restore:ar tour:ar
+            flows: first-run restore tour import refuse everyday first-run:ar restore:ar tour:ar
     name: walk (API ${{ matrix.api }})
     env:
       MAESTRO_CLI_NO_ANALYTICS: '1'

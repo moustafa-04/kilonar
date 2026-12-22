@@ -1,0 +1,27 @@
+# Someone who refuses every permission, with the demo data on the phone: the app says what is missing and goes on.
+appId: io.github.moustafa04.kilonar
+name: Refused
+---
+- launchApp: { clearState: false, permissions: { all: unset } }
+- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 60000 }
+
+- openLink: kilonar:///reminders
+- extendedWaitUntil: { visible: Send reminders, timeout: 10000 }
+- tapOn: { text: Send reminders, index: 1 }
+- extendedWaitUntil: { visible: 'Don.t allow', timeout: 10000 }
+- tapOn: 'Don.t allow'
+- extendedWaitUntil: { visible: Allow notifications, timeout: 10000 }
+- takeScreenshot: 0-no-reminders
+
+- openLink: kilonar:///health-connect
+- extendedWaitUntil: { visible: Allow reading, timeout: 10000 }
+- tapOn: Allow reading
+# Health Connect introduces itself first.
+- extendedWaitUntil: { visible: '(Go back|Don.t allow)', timeout: 20000 }
+- tapOn: '(Go back|Don.t allow)'
+- extendedWaitUntil: { visible: 'Reading wasn.t allowed.*', timeout: 10000 }
+- takeScreenshot: 1-no-reading
+
+- openLink: kilonar:///today
+- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 10000 }
+- takeScreenshot: 2-goes-on

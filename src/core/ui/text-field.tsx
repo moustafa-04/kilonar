@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from './text';
-import { radius, spacing, touchTarget, useTheme } from './theme';
+import { fonts, radius, spacing, touchTarget, useTheme } from './theme';
 
 export function TextField({ label, value, onChange }: { label: string; value: string; onChange: (text: string) => void }) {
   const { colors } = useTheme();
@@ -27,6 +27,7 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.md,
+    fontFamily: fonts.regular,
     fontSize: 16,
   },
 });

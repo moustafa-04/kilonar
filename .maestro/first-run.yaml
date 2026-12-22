@@ -77,9 +77,20 @@ name: First run
 - tapOn: ${output.t.protein}
 - inputText: '24'
 - takeScreenshot: 7-meal
-- tapOn: ${output.t.add}
-- extendedWaitUntil: { visible: '.*Omelette.*', timeout: 10000 }
-- hideKeyboard
+# One tap adds it, keyboard or not; on a small screen the keyboard is over the button.
+- runFlow:
+    when: { visible: '${output.t.add}' }
+    commands:
+      - tapOn: ${output.t.add}
+      - extendedWaitUntil: { visible: '.*Omelette.*', timeout: 10000 }
+      - hideKeyboard
+- runFlow:
+    when: { notVisible: '${output.t.add}' }
+    commands:
+      - hideKeyboard
+      - scrollUntilVisible: { element: '${output.t.add}', direction: DOWN }
+      - tapOn: ${output.t.add}
+      - scrollUntilVisible: { element: '.*Omelette.*', direction: DOWN }
 - takeScreenshot: 8-meal-added
 - back
 - extendedWaitUntil: { visible: '.*1,590.*', timeout: 10000 }

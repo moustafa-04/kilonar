@@ -175,6 +175,7 @@ export const ar = {
       restingHeartRate: 'نبض الراحة',
     } satisfies Record<HealthDataType, string>,
     grant: 'السماح بالقراءة',
+    refused: 'لم يُسمح بالقراءة. إن لم يعد Health Connect يسأل، فافتح إعداداته واسمح للتطبيق من هناك.',
     openSettings: 'فتح إعدادات Health Connect',
     sync: 'المزامنة',
     syncNow: 'مزامنة الآن',

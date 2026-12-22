@@ -51,6 +51,7 @@ export function HealthConnectScreen() {
   const { data: settings } = useDbQuery([SETTINGS_TABLE], (d) => healthSettings.load(d));
   const [availability, setAvailability] = useState<HealthConnectAvailability | null>(null);
   const [granted, setGranted] = useState<ReadonlySet<HealthDataType>>(new Set());
+  const [refused, setRefused] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -78,7 +79,9 @@ export function HealthConnectScreen() {
 
   const grant = async () => {
     try {
-      setGranted(await requestReadAccess());
+      const now = await requestReadAccess();
+      setGranted(now);
+      setRefused(now.size === 0);
     } catch (error) {
       setMessage(errorMessage(error));
     }
@@ -123,6 +126,8 @@ export function HealthConnectScreen() {
               <AppText>{t.types[type]}</AppText>
             </View>
           ))}
+          {/* After two refusals Android doesn't ask again. */}
+          {refused && granted.size === 0 ? <AppText color="warning">{t.refused}</AppText> : null}
           {!allGranted ? <Button label={t.grant} icon="lock-open-outline" onPress={() => void grant()} /> : null}
           <Button label={t.openSettings} icon="cog-outline" variant="secondary" onPress={openSettings} />
         </Card>

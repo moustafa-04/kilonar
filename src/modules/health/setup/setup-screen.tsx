@@ -175,11 +175,8 @@ function Frame({ page, footer, children }: { page: StepId; footer: ReactNode; ch
   // Each page from its top.
   useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [page]);
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.background }]}>
-      <ScrollView
-        ref={scroll}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {children}
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>{footer}</View>
@@ -202,7 +199,7 @@ function BackButton({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.lg },
+  content: { flexGrow: 1, padding: spacing.lg, gap: spacing.lg },
   footer: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   back: { width: touchTarget + 8, height: touchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

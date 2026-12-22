@@ -143,6 +143,7 @@ export const en: SameTexts<typeof ar> = {
       restingHeartRate: 'Resting heart rate',
     },
     grant: 'Allow reading',
+    refused: 'Reading wasn’t allowed. If Health Connect no longer asks, open its settings and allow the app from there.',
     openSettings: 'Open Health Connect settings',
     sync: 'Sync',
     syncNow: 'Sync now',

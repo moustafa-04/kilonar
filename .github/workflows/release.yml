@@ -1,0 +1,61 @@
+name: Release
+
+# A tag like v1.2.0 builds that version, walks through it on emulators, signs it and publishes it.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag, app.json and the changelog agree
+        run: |
+          version=$(jq -r .expo.version app.json)
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "::error::app.json says $version"; exit 1; }
+          grep -q "^## $version\b" CHANGELOG.md || { echo "::error::CHANGELOG.md says nothing about $version"; exit 1; }
+
+  android:
+    needs: version
+    uses: ./.github/workflows/android.yml
+    permissions:
+      contents: read
+      actions: read
+
+  publish:
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+      # The key is only here, far from the build and everything it downloads.
+      - name: Sign
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          file="kilonar-${GITHUB_REF_NAME#v}.apk"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # Phones are ARM; the x86_64 code was for the emulators.
+          zip -qd app-release.apk 'lib/x86_64/*'
+          "$tools/zipalign" -f -P 16 4 app-release.apk aligned.apk
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/release.keystore"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD --out "$file" aligned.apk
+          rm "$RUNNER_TEMP/release.keystore"
+          "$tools/apksigner" verify --verbose --print-certs "$file"
+          sha256sum "$file" | tee "$file.sha256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" "kilonar-$version.apk" "kilonar-$version.apk.sha256" --title "KiloNar $version" --notes-file notes.md --verify-tag

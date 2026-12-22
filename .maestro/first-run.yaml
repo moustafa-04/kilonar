@@ -1,0 +1,55 @@
+# A new person: the four questions, the target, then the first things logged.
+appId: io.github.moustafa04.kilonar
+name: First run
+---
+- launchApp:
+    clearState: true
+    permissions: { all: unset }
+- extendedWaitUntil: { visible: Start, timeout: 120000 }
+- takeScreenshot: first-1-welcome
+- tapOn: Start
+
+- extendedWaitUntil: { visible: Male, timeout: 10000 }
+- tapOn: Male
+- tapOn: { text: Year of birth, index: 1 }
+- inputText: '1994'
+- tapOn: Height \(cm\)
+- inputText: '178'
+- tapOn: Weight today \(kg\)
+- inputText: '92'
+- takeScreenshot: first-2-about
+- hideKeyboard
+- tapOn: Next
+
+- extendedWaitUntil: { visible: Lose fat, timeout: 10000 }
+- tapOn: Lose fat
+- takeScreenshot: first-3-goal
+- scrollUntilVisible: { element: Next, direction: DOWN }
+- tapOn: Next
+
+- extendedWaitUntil: { visible: Mostly sitting, timeout: 10000 }
+- tapOn: Mostly sitting
+- tapOn: '3'
+- takeScreenshot: first-4-day
+- tapOn: Next
+
+- extendedWaitUntil: { visible: Remind me, timeout: 15000 }
+- takeScreenshot: first-5-tracking
+- tapOn: Next
+
+- extendedWaitUntil: { visible: Open the app, timeout: 15000 }
+- takeScreenshot: first-6-plan
+- tapOn: Open the app
+- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 15000 }
+- takeScreenshot: first-7-today
+
+# A meal from the plate on the bar.
+- openLink: kilonar:///log?item=health.food
+- extendedWaitUntil: { visible: Add, timeout: 10000 }
+- takeScreenshot: first-8-meal
+
+# Closing the app and opening it again keeps everything and doesn't ask again.
+- stopApp
+- launchApp: { clearState: false, stopApp: true }
+- extendedWaitUntil: { visible: 'Good (morning|afternoon|evening)', timeout: 60000 }
+- takeScreenshot: first-9-reopened

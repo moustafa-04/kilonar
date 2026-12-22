@@ -1,0 +1,104 @@
+{
+  "expo": {
+    "name": "KiloNar",
+    "slug": "kilonar",
+    "owner": "moustafa-04",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "kilonar",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["android"],
+    "locales": {
+      "ar": { "android": { "app_name": "كيلونار" } },
+      "en": { "android": { "app_name": "KiloNar" } }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9d647b41-257b-4af3-930a-1d8239807352",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    },
+    "android": {
+      "package": "io.github.moustafa04.kilonar",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#15181B",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.health.READ_NUTRITION",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_HEALTH_DATA_HISTORY"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#E9ECEE",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140,
+          "dark": {
+            "backgroundColor": "#15181B",
+            "image": "./assets/images/splash-icon.png"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#F2501A",
+          "enableRemoteNotifications": false
+        }
+      ],
+      "expo-sharing",
+      "expo-background-task",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "useLegacyPackaging": true
+          }
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": ["text/csv", "text/comma-separated-values", "application/csv"],
+          "disableIOS": true
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9d647b41-257b-4af3-930a-1d8239807352"
+      }
+    }
+  }
+}

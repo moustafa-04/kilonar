@@ -1,0 +1,124 @@
+name: Android
+
+# Builds the release APK without any secret, then installs it on emulators and walks through the app.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run:
+        description: Walk through the APK of an earlier run (its id) instead of building one
+  workflow_call:
+  pull_request:
+    paths:
+      - app.json
+      - package-lock.json
+      - assets/images/**
+      - .maestro/**
+      - .github/walk.sh
+      - .github/workflows/android.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    if: ${{ !inputs.apk_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-*
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      # Signed with the public debug key; release.yml puts the real one on. x86_64 is for the emulators.
+      - run: >-
+          ./gradlew :app:assembleRelease --no-daemon
+          -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+        working-directory: android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  walk:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Android the app installs on, and the newest.
+          - api: 26
+            flows: first-run
+          - api: 36
+            flows: first-run restore tour
+    name: walk (API ${{ matrix.api }})
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          run-id: ${{ inputs.apk_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Demo data
+        run: |
+          npm ci
+          npm run demo -- en
+          npm run demo -- ar
+      - name: Maestro
+        run: |
+          curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | sha256sum -c
+          unzip -q maestro.zip -d "$RUNNER_TEMP"
+          rm maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/walk.sh app-release.apk ${{ matrix.flows }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: walk-api${{ matrix.api }}
+          path: walk
+          retention-days: 14

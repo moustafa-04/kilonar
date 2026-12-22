@@ -1,0 +1,21 @@
+# Every section of every tab, for a phone with data on it.
+appId: io.github.moustafa04.kilonar
+name: Every section
+---
+- launchApp: { clearState: false, stopApp: false }
+- runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: day } }
+- runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: week } }
+- runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: reports } }
+- runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: discoveries } }
+- runFlow: { file: parts/section.yaml, env: { TAB: food, SECTION: day } }
+- runFlow: { file: parts/section.yaml, env: { TAB: food, SECTION: quality } }
+- runFlow: { file: parts/section.yaml, env: { TAB: food, SECTION: needs } }
+- runFlow: { file: parts/section.yaml, env: { TAB: body, SECTION: weight } }
+- runFlow: { file: parts/section.yaml, env: { TAB: body, SECTION: tape } }
+- runFlow: { file: parts/section.yaml, env: { TAB: body, SECTION: recovery } }
+- runFlow: { file: parts/section.yaml, env: { TAB: body, SECTION: plan } }
+- runFlow: { file: parts/section.yaml, env: { TAB: gym, SECTION: workout } }
+- runFlow: { file: parts/section.yaml, env: { TAB: gym, SECTION: strength } }
+- runFlow: { file: parts/section.yaml, env: { TAB: gym, SECTION: volume } }
+- runFlow: { file: parts/section.yaml, env: { TAB: gym, SECTION: records } }
+- runFlow: { file: parts/section.yaml, env: { TAB: gym, SECTION: log } }

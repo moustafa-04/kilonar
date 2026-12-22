@@ -42,6 +42,7 @@ export function DiscoveriesScreen() {
   const run = data?.run ?? null;
   const findings = (data?.findings ?? []).filter((f) => filter === 'all' || f.area === filter);
   const weekKeys = new Set((data?.thisWeek ?? []).map((f) => f.key));
+  const filled = new Set<Filter>(['all', ...(data?.findings ?? []).map((f) => f.area)]);
 
   return (
     <Page>
@@ -85,7 +86,7 @@ export function DiscoveriesScreen() {
           <AppText variant="overline" color="textMuted">
             {t.all}
           </AppText>
-          <ChipGroup options={FILTERS.map((f) => ({ value: f, label: t.areas[f] }))} value={filter} onChange={setFilter} />
+          <ChipGroup options={FILTERS.filter((f) => filled.has(f)).map((f) => ({ value: f, label: t.areas[f] }))} value={filter} onChange={setFilter} />
           {findings
             .filter((f) => !weekKeys.has(f.key))
             .map((f) => (

@@ -54,7 +54,9 @@ function WorkoutBlock({ review }: { review: WorkoutReview }) {
   return (
     <View style={styles.block}>
       <View style={styles.header}>
-        <AppText variant="cardTitle">{t.workout(variantLabel(variantOf(review.title)), formatShortDate(review.date))}</AppText>
+        <AppText variant="cardTitle" style={styles.flex}>
+          {t.workout(variantLabel(variantOf(review.title)), formatShortDate(review.date))}
+        </AppText>
         {completion !== null ? (
           <Pill label={t.completion(pct(completion))} tone={completion >= 0.95 ? 'success' : completion >= 0.8 ? 'neutral' : 'warning'} />
         ) : null}
@@ -109,6 +111,6 @@ function WorkoutBlock({ review }: { review: WorkoutReview }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   block: { gap: spacing.xs, paddingVertical: spacing.sm },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
 });

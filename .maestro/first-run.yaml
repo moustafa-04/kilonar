@@ -24,8 +24,11 @@ name: First run
 - tapOn: ${output.t.male}
 - tapOn: ${output.t.birthYear}
 - inputText: '1994'
+# On a small screen the keyboard is over the next question.
+- runFlow: { when: { notVisible: '${output.t.height}' }, commands: [hideKeyboard] }
 - tapOn: ${output.t.height}
 - inputText: '178'
+- runFlow: { when: { notVisible: '${output.t.weight}' }, commands: [hideKeyboard] }
 - tapOn: ${output.t.weight}
 - inputText: '92'
 - takeScreenshot: 1-about

@@ -15,7 +15,7 @@ const t = setupText.welcome;
 const LANGUAGE_TILES = LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] }));
 
 /** The first page: the language, what the app is for, and the bar waiting for its plates. */
-export function WelcomeStep({ plates, onStart }: { plates: readonly SetupPlate[]; onStart: () => void }) {
+export function WelcomeStep({ plates }: { plates: readonly SetupPlate[] }) {
   return (
     <View style={styles.page}>
       {/* Changing it restarts the screens in it, so it comes before any answer. */}
@@ -28,13 +28,19 @@ export function WelcomeStep({ plates, onStart }: { plates: readonly SetupPlate[]
           <AppText color="textMuted">{t.body}</AppText>
         </View>
       </View>
-      <View style={styles.actions}>
-        <AppText variant="caption" color="textMuted">
-          {t.questions}
-        </AppText>
-        <Button label={t.start} onPress={onStart} />
-        <Button label={t.restore} icon="backup-restore" variant="secondary" onPage onPress={() => router.push('/backup')} />
-      </View>
+      <AppText variant="caption" color="textMuted">
+        {t.questions}
+      </AppText>
+    </View>
+  );
+}
+
+/** Its buttons, in reach whatever the size of the screen and the text. */
+export function WelcomeActions({ onStart }: { onStart: () => void }) {
+  return (
+    <View style={styles.actions}>
+      <Button label={t.start} onPress={onStart} />
+      <Button label={t.restore} icon="backup-restore" variant="secondary" onPage onPress={() => router.push('/backup')} />
     </View>
   );
 }
@@ -42,5 +48,5 @@ export function WelcomeStep({ plates, onStart }: { plates: readonly SetupPlate[]
 const styles = StyleSheet.create({
   page: { flexGrow: 1, gap: spacing.xl },
   middle: { flexGrow: 1, justifyContent: 'center', gap: spacing.xl },
-  actions: { gap: spacing.md },
+  actions: { flex: 1, gap: spacing.md },
 });

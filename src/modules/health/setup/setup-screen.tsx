@@ -30,7 +30,7 @@ import { DayStep } from './steps/day-step';
 import { GoalStep } from './steps/goal-step';
 import { PlanStep } from './steps/plan-step';
 import { TrackingStep } from './steps/tracking-step';
-import { WelcomeStep } from './steps/welcome-step';
+import { WelcomeActions, WelcomeStep } from './steps/welcome-step';
 
 const t = setupText;
 
@@ -127,7 +127,9 @@ function Setup({ initial }: { initial: { answers: SetupDraft; step: number } | n
       <Frame
         page={id}
         footer={
-          id === 'welcome' ? null : (
+          id === 'welcome' ? (
+            <WelcomeActions onStart={() => go(FIRST_QUESTION, draft)} />
+          ) : (
             <>
               <BackButton onPress={back} />
               <View style={styles.flex}>
@@ -146,7 +148,7 @@ function Setup({ initial }: { initial: { answers: SetupDraft; step: number } | n
             onOpen={(question) => go(FIRST_QUESTION + question, draft)}
           />
         )}
-        {id === 'welcome' ? <WelcomeStep plates={plates} onStart={() => go(FIRST_QUESTION, draft)} /> : null}
+        {id === 'welcome' ? <WelcomeStep plates={plates} /> : null}
         {id === 'about' ? <AboutStep draft={draft} set={set} problem={problem as BodyProblem | null} /> : null}
         {id === 'goal' && typeof body === 'object' ? (
           <GoalStep draft={draft} set={set} problem={problem as GoalProblem | null} body={body} date={date} />
@@ -177,10 +179,10 @@ function Frame({ page, footer, children }: { page: StepId; footer: ReactNode; ch
       <ScrollView
         ref={scroll}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg, paddingBottom: footer ? spacing.lg : insets.bottom + spacing.lg }]}>
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}>
         {children}
       </ScrollView>
-      {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>{footer}</View> : null}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>{footer}</View>
     </KeyboardAvoidingView>
   );
 }
@@ -200,7 +202,7 @@ function BackButton({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: spacing.lg, gap: spacing.lg },
+  content: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.lg },
   footer: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   back: { width: touchTarget + 8, height: touchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

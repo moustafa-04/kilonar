@@ -2,7 +2,9 @@
 appId: io.github.moustafa04.kilonar
 name: Every section
 ---
+- runScript: words.js
 - launchApp: { clearState: false, stopApp: false }
+- extendedWaitUntil: { visible: '${output.t.hello}', timeout: 60000 }
 - runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: day } }
 - runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: week } }
 - runFlow: { file: parts/section.yaml, env: { TAB: today, SECTION: reports } }

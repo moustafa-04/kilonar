@@ -48,7 +48,7 @@ And four extras for those who need them, off until you turn them on: **Ramadan m
 ## Install
 
 1. Download the APK from the [latest release](https://github.com/moustafa-04/kilonar/releases/latest) on your phone and open it.
-2. Android asks once whether your browser may install apps. Allow it.
+2. Android asks once whether your browser may install apps. Allow it. If Play Protect wants to scan the app first, let it.
 
 Small updates arrive by themselves the next time you open the app. When there's a new version to download, the app tells you; installing it over the old one keeps your data.
 

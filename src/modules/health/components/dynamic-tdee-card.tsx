@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { monthOf, today } from '@/core/dates';
 import { useDbQuery } from '@/core/db/use-db-query';
 import { formatDayLong, formatDays, formatDecimal, formatInteger, formatShortDate } from '@/core/i18n/format';
+import { useFeatures } from '@/core/settings/core-settings-context';
 import { SETTINGS_TABLE } from '@/core/settings/define-settings';
 import { Card } from '@/core/ui/card';
 import { BarChart } from '@/core/ui/charts/bar-chart';
@@ -54,6 +55,7 @@ function CalibrationStatus({ countdown }: { countdown: CalibrationCountdown | nu
 /** Body: expenditure built day by day from BMR, steps, workouts and food, calibrated on the scale. */
 export function DynamicTdeeCard() {
   const { colors } = useTheme();
+  const gym = useFeatures().includes('gym');
   const date = today();
   const { data } = useDbQuery(
     [DAILY_LOG, ACTIVITY_DAY, WORKOUT_HR, MEASUREMENTS, SETTINGS_TABLE],
@@ -105,16 +107,18 @@ export function DynamicTdeeCard() {
         <View style={styles.breakdown}>
         <Line label={t.bmr[last.bmrMethod]} value={last.bmr} />
         <Line label={last.steps !== null ? t.neat(formatInteger(last.steps)) : t.noSteps} value={last.neat ?? 0} />
-        <Line
-          label={
-            last.exerciseSource === 'declared'
-              ? t.exerciseDeclared
-              : last.exerciseSource === 'usual'
-                ? t.exerciseEstimated(last.workouts)
-                : t.exercise(last.workouts, last.workoutsWithHr)
-          }
-          value={last.exercise}
-        />
+        {gym || last.exercise > 0 ? (
+          <Line
+            label={
+              last.exerciseSource === 'declared'
+                ? t.exerciseDeclared
+                : last.exerciseSource === 'usual'
+                  ? t.exerciseEstimated(last.workouts)
+                  : t.exercise(last.workouts, last.workoutsWithHr)
+            }
+            value={last.exercise}
+          />
+        ) : null}
         <Line label={t.tef} value={last.tef} />
         <Line label={t.sum} value={last.raw ?? 0} />
         {data.factor !== null ? <Line label={`${t.calibrated} (×${formatDecimal(data.factor, 2, 2)})`} value={last.tdee ?? 0} strong /> : null}

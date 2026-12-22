@@ -18,6 +18,8 @@ export interface HydrationOverview {
   steps: number | null;
   /** Today's training minutes, or null on a rest day. */
   workoutMin: number | null;
+  /** The gym is part of their app; without it there is no training to count. */
+  gym: boolean;
   /** Taking creatine; null while that part of the app is off. */
   creatine: boolean | null;
   /** Creatine follows the running trial unless set by hand. */
@@ -37,9 +39,10 @@ export async function loadHydration(db: Db, date: IsoDate): Promise<HydrationOve
   ]);
   if (weightKg === null) return null;
 
+  const gym = features.includes('gym');
   // The pre-gym card's choice for today wins over the schedule.
   const choice = settings.preGymChoice?.date === date ? settings.preGymChoice.focus : null;
-  const training = choice === null ? (plan?.trainingDay ?? false) : choice !== 'rest';
+  const training = gym && (choice === null ? (plan?.trainingDay ?? false) : choice !== 'rest');
   const workoutMin = training ? (plan?.minutes ?? DEFAULT_WORKOUT_MIN) : null;
   const trial = trials.at(-1);
   const trialRunning = trial !== undefined && trial.startDate <= date && (trial.endDate === null || trial.endDate >= date);
@@ -58,6 +61,7 @@ export async function loadHydration(db: Db, date: IsoDate): Promise<HydrationOve
     weightKg,
     steps,
     workoutMin,
+    gym,
     creatine,
     creatineAuto: settings.creatineWater === null,
   };

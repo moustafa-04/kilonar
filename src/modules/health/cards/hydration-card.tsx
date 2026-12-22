@@ -54,10 +54,12 @@ export function HydrationCard() {
             label={data.steps === null ? t.noSteps : t.steps(formatInteger(data.steps), formatInteger(HYDRATION.stepsFrom))}
             value={ml(h.stepsMl)}
           />
-          <Line
-            label={data.workoutMin === null ? t.rest : h.workoutEstimated ? t.workoutUsual(data.workoutMin) : t.workout(data.workoutMin)}
-            value={ml(h.workoutMl)}
-          />
+          {data.gym ? (
+            <Line
+              label={data.workoutMin === null ? t.rest : h.workoutEstimated ? t.workoutUsual(data.workoutMin) : t.workout(data.workoutMin)}
+              value={ml(h.workoutMl)}
+            />
+          ) : null}
           {data.creatine === null ? null : <Line label={t.creatine} value={ml(h.creatineMl)} />}
         </View>
         {data.creatine === null ? null : (

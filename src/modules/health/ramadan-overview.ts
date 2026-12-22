@@ -87,8 +87,9 @@ function fastOn(settings: RamadanSettings, date: IsoDate): { dayNumber: number |
   return mode === 'on' ? { dayNumber: null, lastDay: false } : null;
 }
 
-/** A training day by the gym's schedule, or as picked by hand on the pre-gym card. */
+/** A training day by the gym's schedule, or as picked by hand on the pre-gym card; none with the gym turned off. */
 async function isTrainingDay(db: Db, settings: Pick<HealthSettings, 'preGymChoice'>, date: IsoDate): Promise<boolean> {
+  if (!(await loadFeatures(db)).includes('gym')) return false;
   if (settings.preGymChoice?.date === date) return settings.preGymChoice.focus !== 'rest';
   return (await loadPlannedWorkout(db, date))?.trainingDay ?? false;
 }

@@ -6,6 +6,7 @@ import type { Db } from '@/core/db/types';
 import { useDbQuery } from '@/core/db/use-db-query';
 import { formatDecimal, formatDuration } from '@/core/i18n/format';
 import { coreText } from '@/core/i18n/strings';
+import { useFeatures } from '@/core/settings/core-settings-context';
 import { SETTINGS_TABLE } from '@/core/settings/define-settings';
 import { Button } from '@/core/ui/button';
 import { Card } from '@/core/ui/card';
@@ -36,6 +37,7 @@ const MAX_LAST = 29;
 export function RamadanScreen() {
   const db = useDb();
   const date = today();
+  const gym = useFeatures().includes('gym');
   const { data: s } = useDbQuery([SETTINGS_TABLE], (d) => healthSettings.load(d));
   if (!s) return null;
   const save = <K extends keyof typeof s>(key: K, value: (typeof s)[K]) => void healthSettings.save(db, key, value);
@@ -88,11 +90,13 @@ export function RamadanScreen() {
           value={`${formatDecimal(s.ramadanWaterMl / 1000, 1, 2)} ${coreText.units.l}`}
           onStep={(dir) => save('ramadanWaterMl', clampTo(1000, 5000, s.ramadanWaterMl + dir * RAMADAN.waterGlassMl))}
         />
-        <Stepper
-          label={t.gymAfter}
-          value={t.gymAfterValue(formatDuration(s.ramadanGymAfterMin))}
-          onStep={(dir) => save('ramadanGymAfterMin', clampTo(30, 240, s.ramadanGymAfterMin + dir * 15))}
-        />
+        {gym ? (
+          <Stepper
+            label={t.gymAfter}
+            value={t.gymAfterValue(formatDuration(s.ramadanGymAfterMin))}
+            onStep={(dir) => save('ramadanGymAfterMin', clampTo(30, 240, s.ramadanGymAfterMin + dir * 15))}
+          />
+        ) : null}
       </Card>
 
       {dates ? (

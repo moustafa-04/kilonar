@@ -1,10 +1,11 @@
 import { runMigrations } from '@/core/db/migrate';
+import { setActiveModules } from '@/core/modules/active-modules';
 import { setFeature } from '@/core/settings/core-settings';
 import { createTestDb } from '@/test-utils/node-db';
 
 import { healthBrief } from '../brief';
 import { healthMigrations } from '../migrations';
-import { loadRamadan, ramadanWaterReminders } from '../ramadan-overview';
+import { loadRamadan, ramadanGymReminder, ramadanWaterReminders } from '../ramadan-overview';
 import { healthReminders } from '../reminders';
 import { saveWeight } from '../repo/daily-log-repo';
 import { addRamadanWater } from '../repo/ramadan-water-repo';
@@ -66,6 +67,28 @@ describe('Ramadan mode', () => {
     await healthSettings.save(db, 'ramadanDates', { start: '2027-02-09', end: '2027-03-09' });
     expect((await loadRamadan(db, at('2027-02-08', 12)))?.status.kind).toBe('eve');
     expect((await loadRamadan(db, at('2027-02-09', 12)))?.status.kind).toBe('on');
+  });
+
+  test('a training night has its gym time and reminder, and neither with the gym turned off', async () => {
+    setActiveModules([
+      {
+        id: 'gym',
+        title: 'gym',
+        migrations: [],
+        plannedWorkout: async () => ({ trainingDay: true, focus: 'push', title: 'الاثنين', startMin: 1130, minutes: 60, done: false }),
+      },
+    ]);
+    const gymMin = async () => {
+      const status = (await loadRamadan(db, at('2027-02-10', 12)))?.status;
+      return status?.kind === 'on' ? status.gymMin : undefined;
+    };
+    expect(await gymMin()).toEqual(expect.any(Number));
+    expect(await ramadanGymReminder(db, at('2027-02-10', 12))).toMatchObject({ date: '2027-02-10' });
+
+    await setFeature(db, 'gym', false);
+    expect(await gymMin()).toBeNull();
+    expect(await ramadanGymReminder(db, at('2027-02-10', 12))).toBeNull();
+    setActiveModules([]);
   });
 
   test('the feature turned off: nothing of it anywhere', async () => {

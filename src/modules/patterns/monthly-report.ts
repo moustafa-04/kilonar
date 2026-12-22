@@ -23,7 +23,7 @@ export async function patternsMonthlyReport(db: Db, from: IsoDate, to: IsoDate):
     [from, to],
   );
   const carbs = await loadCarbSignal(db, to);
-  const carbItems: ReportItem[] = carbs.ok
+  const carbItems: ReportItem[] = carbs?.ok
     ? [
         {
           label: patternText.carbs.title,

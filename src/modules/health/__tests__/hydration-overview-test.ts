@@ -46,6 +46,12 @@ describe("the day's water", () => {
     expect((await loadHydration(db, DATE))?.workoutMin).toBeNull();
   });
 
+  test('the gym turned off: no training water, whatever its old schedule says', async () => {
+    expect(await loadHydration(db, DATE)).toMatchObject({ gym: true, workoutMin: 72 });
+    await setFeature(db, 'gym', false);
+    expect(await loadHydration(db, DATE)).toMatchObject({ gym: false, workoutMin: null, hydration: { workoutMl: 0 } });
+  });
+
   test("today's workout imported: its own length, not an estimate", async () => {
     setActiveModules([{ id: 'gym', title: 'gym', migrations: [], plannedWorkout: async () => plan({ minutes: 95, done: true }) }]);
     expect((await loadHydration(db, DATE))?.hydration).toMatchObject({ workoutMl: expect.closeTo(791.7, 1), workoutEstimated: false });

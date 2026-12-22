@@ -2,8 +2,10 @@ import { addDays } from '@/core/dates';
 import { runMigrations } from '@/core/db/migrate';
 import { setActiveModules } from '@/core/modules/active-modules';
 import type { AppModule, MetricDef } from '@/core/modules/types';
+import { setFeature } from '@/core/settings/core-settings';
 import { createTestDb } from '@/test-utils/node-db';
 
+import { loadCarbSignal } from '../carb-overview';
 import { patternsMonthlyReport } from '../monthly-report';
 import { loadDiscoveries } from '../overview';
 import { nothingFound, renderFinding } from '../render';
@@ -120,6 +122,12 @@ describe('patterns storage', () => {
     expect(section?.items[0]?.value).toBe('1');
     expect(section?.lists?.[0]?.entries[0]).toContain('مدة النوم');
     expect(await patternsMonthlyReport(db, '2026-09-01', '2026-09-30')).toBeNull();
+  });
+
+  test('carbs against training is for those who train: nothing about it with the gym turned off', async () => {
+    expect(await loadCarbSignal(db, '2026-10-25')).toEqual({ ok: false, sessions: 0 });
+    await setFeature(db, 'gym', false);
+    expect(await loadCarbSignal(db, '2026-10-25')).toBeNull();
   });
 
   test('a search over too few days says what it waits for, not that it looked everywhere', async () => {

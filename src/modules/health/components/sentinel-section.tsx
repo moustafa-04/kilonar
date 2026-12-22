@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { formatDecimal, formatNumber, formatSigned } from '@/core/i18n/format';
+import { useFeatures } from '@/core/settings/core-settings-context';
 import { Sparkline } from '@/core/ui/charts/sparkline';
 import { Pill, type PillTone } from '@/core/ui/pill';
 import { AppText } from '@/core/ui/text';
@@ -16,6 +17,7 @@ const hours = (min: number) => formatDecimal(min / 60, 1, 1);
 /** Inside the recovery card: today's resting HR and sleep against the 14 days before, with the advice. */
 export function SentinelSection({ sentinel: s }: { sentinel: Sentinel }) {
   const { colors } = useTheme();
+  const advices = useFeatures().includes('gym') ? t.advice : t.adviceNoGym;
   if (!s.ok) {
     return (
       <View style={[styles.box, { borderColor: colors.border }]}>
@@ -31,7 +33,7 @@ export function SentinelSection({ sentinel: s }: { sentinel: Sentinel }) {
   const advice =
     s.level === 'calm'
       ? t.advice.calm
-      : t.advice[s.level][s.cause ?? 'rhr'](
+      : advices[s.level][s.cause ?? 'rhr'](
           formatNumber(Math.max(0, d.rhrDelta ?? 0)),
           d.sleepDeltaMin === null ? '' : hours(Math.abs(d.sleepDeltaMin)),
         );

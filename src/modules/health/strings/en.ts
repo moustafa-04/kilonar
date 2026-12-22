@@ -415,15 +415,39 @@ export const en: SameTexts<typeof ar> = {
         both: (bpm, h) => `Your heart rate is ${bpm} beats above usual and you slept ${h} h less. Drop today’s weights by 10% and one set from each exercise, and go to bed early tonight.`,
       },
     },
+    adviceNoGym: {
+      strained: {
+        rhr: (bpm) => `Your resting heart rate is ${bpm} beats above usual. Keep to light activity today, and check it again tomorrow.`,
+        sleep: (_bpm, h) => `You slept over an hour less than usual two nights in a row (${h} h less last night). Go to bed early tonight.`,
+        both: (bpm, h) => `Your heart rate is ${bpm} beats up and you slept ${h} h less for two nights. Take it easier today and put sleep first.`,
+      },
+      alarm: {
+        rhr: (bpm) => `Your resting heart rate has been ${bpm} beats above usual for two days. That can come from tiredness, too little sleep or an illness starting, so take it easy today.`,
+        sleep: (bpm) => `Your resting heart rate is ${bpm} beats above usual, so take it easy today.`,
+        both: (bpm, h) => `Your heart rate is ${bpm} beats above usual and you slept ${h} h less. Take it easy today, and go to bed early tonight.`,
+      },
+    },
     basis: (rhr, sleep) => `Against your last 14 days: ${rhr} bpm and ${sleep} h of sleep on average.`,
     needDays: (days) => `Needs ${count(days, 'more day', 'more days')} of resting heart rate to know what’s usual for you.`,
   },
   recovery: {
     title: 'Recovery',
     readiness: {
-      peak: { label: 'Fully ready', advice: 'Go for a heavier weight or an extra rep today.' },
-      moderate: { label: 'Fairly ready', advice: 'Keep your usual weights and control every rep.' },
-      strained: { label: 'High strain', advice: 'Drop one set from each exercise and stay short of failure.' },
+      peak: {
+        label: 'Fully ready',
+        advice: 'Go for a heavier weight or an extra rep today.',
+        noGym: 'A good day to do more than usual, like a longer or faster walk.',
+      },
+      moderate: {
+        label: 'Fairly ready',
+        advice: 'Keep your usual weights and control every rep.',
+        noGym: 'An ordinary day: keep to your usual activity.',
+      },
+      strained: {
+        label: 'High strain',
+        advice: 'Drop one set from each exercise and stay short of failure.',
+        noGym: 'Take it easier today, and go to bed early tonight.',
+      },
     },
     reason: (first, rest) => `Down because ${and([first, ...rest])}.`,
     reasons: {
@@ -436,6 +460,7 @@ export const en: SameTexts<typeof ar> = {
     perf: 'Strength',
     minutes: 'min',
     noData: 'Needs at least a week of sleep and resting heart rate to know your own normal.',
+    waiting: 'Last night’s sleep and resting heart rate haven’t arrived from your watch yet.',
     vsNormal: 'Compared with your own last 30 days. 65 is a normal day for you.',
     deloadTitle: 'Suggestion: an easy week',
     deloadReason: (sleep, rhr, perf) =>
@@ -463,6 +488,11 @@ export const en: SameTexts<typeof ar> = {
     sentinelAlarm: (bpm) => `Resting heart rate ${bpm} above usual: drop today’s weights by 10%`,
     sentinelStrained: (bpm) => `Resting heart rate ${bpm} above usual: train, but stop short of failure`,
     sentinelSleep: 'Two nights of less sleep than usual: skip the last set today',
+    sentinelNoGym: {
+      alarm: (bpm) => `Resting heart rate ${bpm} above usual: take it easy today`,
+      strained: (bpm) => `Resting heart rate ${bpm} above usual: keep to light activity today`,
+      sleep: 'Two nights of less sleep than usual: go to bed early tonight',
+    },
     sodiumRise: (kg) => `Weight up ${kg} kg from yesterday’s salt: it’s water and it passes, so don’t change your food`,
     episode: (up, kg) => `Weight ${kg} kg ${up ? 'above' : 'below'} its line: most likely a passing swing`,
     sodiumToday: (mg) => `${mg} mg of sodium today: expect some water on the scale tomorrow`,

@@ -1,13 +1,15 @@
 import { addDays, type IsoDate } from '@/core/dates';
 import type { Db } from '@/core/db/types';
 import { loadLiftSessions, loadMetricSeries, loadTrainingSignals } from '@/core/modules/active-modules';
+import { loadFeatures } from '@/core/settings/core-settings';
 
 import { type CarbResult, carbPerformance, relativeVolumeByDay } from './logic/carb-performance';
 
 const LOOKBACK_DAYS = 365;
 
-/** Carbs vs training performance over the last year, for "this week's discovery". */
-export async function loadCarbSignal(db: Db, date: IsoDate): Promise<CarbResult> {
+/** Carbs vs training performance over the last year, for "this week's discovery"; null with the gym turned off. */
+export async function loadCarbSignal(db: Db, date: IsoDate): Promise<CarbResult | null> {
+  if (!(await loadFeatures(db)).includes('gym')) return null;
   const from = addDays(date, -LOOKBACK_DAYS);
   const [metrics, signals, lifts] = await Promise.all([
     // Through yesterday: today's food log is still incomplete.

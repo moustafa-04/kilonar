@@ -24,8 +24,8 @@ const load = async (db: Db, date: string) => {
 };
 
 /**
- * Today: the week's best discovery (or that nothing new turned up), then
- * how carbs relate to training. Hidden until there is something to say.
+ * Today: the week's best discovery (or that nothing new turned up), then for
+ * those who train how carbs relate to it. Hidden until there is something to say.
  */
 export function DiscoveryCard() {
   const { colors } = useTheme();
@@ -36,7 +36,7 @@ export function DiscoveryCard() {
     (db) => load(db, date),
     date,
   );
-  if (!data || (!data.discoveries.run && !data.carbs.ok)) return null;
+  if (!data || (!data.discoveries.run && !data.carbs?.ok)) return null;
   const { discoveries, carbs } = data;
   const best = discoveries.thisWeek[0];
   const rendered = best ? renderFinding(best, metricDefs()) : null;
@@ -59,7 +59,7 @@ export function DiscoveryCard() {
           <AppText color="textMuted">{discoveries.findings.length > 0 ? t.noNew : nothingFound(discoveries.run)}</AppText>
         ) : null}
       </Pressable>
-      <CarbSignal result={carbs} divided={discoveries.run !== null} />
+      {carbs ? <CarbSignal result={carbs} divided={discoveries.run !== null} /> : null}
     </Card>
   );
 }

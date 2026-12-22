@@ -2,6 +2,7 @@ import { addDays, daysBetween, type IsoDate } from '@/core/dates';
 import type { Db } from '@/core/db/types';
 import { formatDays, formatDecimal, formatInteger, formatNumber, listText } from '@/core/i18n/format';
 import type { BriefItem, BriefSource } from '@/core/modules/types';
+import { loadFeatures } from '@/core/settings/core-settings';
 import { SETTINGS_TABLE } from '@/core/settings/define-settings';
 
 import { loadDailyTarget } from './daily-target-overview';
@@ -97,7 +98,7 @@ function limitItem(forecast: ProgramForecast, date: IsoDate): BriefItem | null {
 }
 
 async function loadItems(db: Db, date: IsoDate): Promise<BriefItem[]> {
-  const [target, fluctuation, forecast, water, preGym, nights, plan, ramadan, mode, guard] = await Promise.all([
+  const [target, fluctuation, forecast, water, preGym, nights, plan, ramadan, mode, guard, features] = await Promise.all([
     loadDailyTarget(db, date),
     loadFluctuation(db, date),
     loadProgramForecast(db, date),
@@ -111,6 +112,7 @@ async function loadItems(db: Db, date: IsoDate): Promise<BriefItem[]> {
     loadRamadan(db, nowOn(date)),
     loadPlanMode(db, date),
     loadMuscleGuard(db, date),
+    loadFeatures(db),
   ]);
   const items: BriefItem[] = [];
 
@@ -163,12 +165,15 @@ async function loadItems(db: Db, date: IsoDate): Promise<BriefItem[]> {
   );
   if (s.ok && s.level !== 'calm') {
     const bpm = formatNumber(Math.max(0, s.today.rhrDelta ?? 0));
+    const say = features.includes('gym')
+      ? { alarm: t.sentinelAlarm, strained: t.sentinelStrained, sleep: t.sentinelSleep }
+      : t.sentinelNoGym;
     items.push({
       id: 'health.sentinel',
       priority: s.level === 'alarm' ? 95 : 70,
       tone: s.level === 'alarm' ? 'danger' : 'warning',
       icon: 'heart-pulse',
-      text: s.level === 'alarm' ? t.sentinelAlarm(bpm) : s.cause === 'sleep' ? t.sentinelSleep : t.sentinelStrained(bpm),
+      text: s.level === 'alarm' ? say.alarm(bpm) : s.cause === 'sleep' ? say.sleep : say.strained(bpm),
       section: 'body.recovery',
     });
   }

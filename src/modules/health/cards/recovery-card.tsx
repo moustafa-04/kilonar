@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { today } from '@/core/dates';
 import { useDbQuery } from '@/core/db/use-db-query';
 import { formatDuration, formatNumber, formatSigned } from '@/core/i18n/format';
+import { useFeatures } from '@/core/settings/core-settings-context';
 import { Callout } from '@/core/ui/callout';
 import { Card } from '@/core/ui/card';
-import type { PillTone } from '@/core/ui/pill';
 import { Ring } from '@/core/ui/ring';
 import { Stat } from '@/core/ui/stat';
 import { AppText } from '@/core/ui/text';
@@ -19,15 +19,13 @@ import { ACTIVITY_DAY, WORKOUT_HR } from '../tables';
 
 const t = healthText.recovery;
 
-const LEVELS: Record<Readiness, { tone: PillTone; color: ColorName }> = {
-  peak: { tone: 'success', color: 'recoveryHigh' },
-  moderate: { tone: 'warning', color: 'recoveryMid' },
-  strained: { tone: 'danger', color: 'recoveryLow' },
-};
+const LEVELS: Record<Readiness, ColorName> = { peak: 'recoveryHigh', moderate: 'recoveryMid', strained: 'recoveryLow' };
 
-export function recoveryLevel(score: number): { label: string; tone: PillTone; color: ColorName; advice: string } {
+/** The score in words; the advice is about the workout, or about the day for those without the gym. */
+function recoveryLevel(score: number, gym: boolean): { label: string; color: ColorName; advice: string } {
   const readiness = readinessFor(score);
-  return { ...LEVELS[readiness], ...t.readiness[readiness] };
+  const { label, advice, noGym } = t.readiness[readiness];
+  return { label, color: LEVELS[readiness], advice: gym ? advice : noGym };
 }
 
 /** "نزل لأنك نمت أقل بـ 1 س، ونبضك أعلى بـ 4 ن/د." */
@@ -46,17 +44,18 @@ function reasonSentence(reasons: readonly RecoveryReason[]): string {
 /** Today: recovery vs your own normal, what it means for today's session, and a deload suggestion when fatigue builds up. */
 export function RecoveryCard() {
   const { colors } = useTheme();
+  const gym = useFeatures().includes('gym');
   const date = today();
   const { data } = useDbQuery([ACTIVITY_DAY, WORKOUT_HR], (db) => loadRecovery(db, date), date);
   if (!data) return null;
   const { today: r, deload, smartDeload } = data;
-  const level = r.score === null ? null : recoveryLevel(r.score);
+  const level = r.score === null ? null : recoveryLevel(r.score, gym);
   const reasons = recoveryReasons(r);
 
   return (
     <Card title={t.title} icon="battery-heart-variant" accent="recoveryHigh" note={t.vsNormal}>
       {r.score === null || !level ? (
-        <AppText color="textMuted">{t.noData}</AppText>
+        <AppText color="textMuted">{data.history.some((h) => h.score !== null) ? t.waiting : t.noData}</AppText>
       ) : (
         <>
           <View style={styles.hero}>
@@ -80,7 +79,7 @@ export function RecoveryCard() {
               label={t.rhr}
               value={r.rhrDelta === null ? '—' : `${formatSigned(r.rhrDelta, 1)} ${healthText.activity.bpm}`}
             />
-            <Stat label={t.perf} value={r.perfDeltaPct === null ? '—' : `${formatSigned(r.perfDeltaPct, 1)}%`} />
+            {gym ? <Stat label={t.perf} value={r.perfDeltaPct === null ? '—' : `${formatSigned(r.perfDeltaPct, 1)}%`} /> : null}
           </View>
         </>
       )}

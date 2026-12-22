@@ -63,7 +63,7 @@ The part that matters most is the learned burn: [`logic/tdee.ts`](../src/modules
 Google only lets an app in if it knows the app's package name and signing key. Without this setup, connecting an account says that it isn't available in this build, and everything else works.
 
 1. In the [Google Cloud console](https://console.cloud.google.com), make a project and turn on the **Google Drive API**.
-2. **Google Auth Platform**: audience *External*, the scope `drive.appdata` under Data access, then publish the app. That scope isn't a sensitive one, so Google doesn't review it.
+2. **Google Auth Platform**: audience *External*, a home page and a privacy page under Branding, the scope `drive.appdata` under Data access. Then publish the app, under Audience. That scope isn't a sensitive one, so Google doesn't review it.
 3. **Clients**, create one of type *Android*, with the package name from `app.json` and the SHA-1 of the key that signs the APK. The debug build has another key, so it needs a client of its own.
 
 Nothing goes in the code.

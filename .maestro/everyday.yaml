@@ -60,14 +60,18 @@ name: An ordinary day
 - takeScreenshot: connect-1
 - tapOn: Allow reading
 - waitForAnimationToEnd: { timeout: 8000 }
-- takeScreenshot: connect-2-asks
-- tapOn: { text: 'Allow all', optional: true }
-- tapOn: { text: Allow, optional: true }
+- takeScreenshot: connect-2-get-started
+# Health Connect introduces itself once, then asks what the app may read, then how far back.
+- tapOn: { text: Get started, optional: true }
+- extendedWaitUntil: { visible: 'Allow all', timeout: 20000 }
+- takeScreenshot: connect-3-asks
+- tapOn: Allow all
+- tapOn: Allow
 - waitForAnimationToEnd: { timeout: 5000 }
-- takeScreenshot: connect-3-history
+- takeScreenshot: connect-4-history
 - tapOn: { text: Allow, optional: true }
-- waitForAnimationToEnd: { timeout: 5000 }
-- takeScreenshot: connect-4-connected
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: connect-5-connected
 
 - openLink: kilonar:///settings
 - scrollUntilVisible: { element: 'العربية', direction: DOWN }

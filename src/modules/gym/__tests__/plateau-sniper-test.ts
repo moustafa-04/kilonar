@@ -1,7 +1,7 @@
 import { addDays } from '@/core/dates';
 import type { FuelCheck } from '@/core/modules/types';
 
-import { diagnose, findPlateaus, type Plateau } from '../logic/plateau-sniper';
+import { diagnose, findPlateaus, type Plateau, plateauWhy } from '../logic/plateau-sniper';
 import type { Session } from '../logic/strength';
 import { e1rm } from '../logic/strength';
 
@@ -81,6 +81,14 @@ describe('fuel or training', () => {
   test('calories over 10% short, protein under 1.6 g/kg, or a third of the days strained: fuel and recovery first', () => {
     expect(diagnose(plateau(), check({ kcalRatio: 0.86 }))).toEqual({ kind: 'fuel', reasons: ['kcal'], fix: null });
     expect(diagnose(plateau(), check({ proteinGPerKg: 1.4, strainedDays: 6 }))).toEqual({ kind: 'fuel', reasons: ['protein', 'recovery'], fix: null });
+  });
+
+  test('only what fell short is named: someone whose nights nobody measures never hears that sleep is why', () => {
+    const why = (over: Partial<FuelCheck>) => plateauWhy(diagnose(plateau(), check(over)));
+    expect(why({ kcalRatio: 0.86, proteinGPerKg: 1.4, judgedDays: 0, strainedDays: 0, compliance: null })).toBe('food');
+    expect(why({ strainedDays: 6 })).toBe('recovery');
+    expect(why({ kcalRatio: 0.86, strainedDays: 6 })).toBe('both');
+    expect(why({})).toBeNull();
   });
 
   test('well fed and rested: the training itself, with a fix by the rep range', () => {

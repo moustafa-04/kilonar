@@ -398,12 +398,18 @@ export const en: SameTexts<typeof ar> = {
   },
   sentinel: {
     title: 'Strain watch',
-    levels: { calm: 'Rested', strained: 'Some strain', alarm: 'High strain' },
+    levels: { calm: 'No strain', strained: 'Some strain', alarm: 'High strain' },
     rhr: 'Resting heart rate',
+    rhrYesterday: 'Heart rate yesterday',
     sleep: 'Sleep',
     hours: 'h',
+    calm: {
+      both: () => 'Your heart rate and sleep are within your usual range. Your body is rested, so you can push today.',
+      shortNight: (h) => `Your resting heart rate is within your usual range, but you slept ${h} h less than usual. One short night doesn’t count as strain; two in a row do.`,
+      heart: () => 'Your resting heart rate is within your usual range, so you can push today.',
+      yesterday: () => 'Yesterday your resting heart rate was within your usual range. Last night hasn’t come in yet.',
+    },
     advice: {
-      calm: 'Your heart rate and sleep are within your usual range. Your body is rested, so you can push today.',
       strained: {
         rhr: (bpm) => `Your resting heart rate is ${bpm} beats above usual. Train with your usual weights, stop short of failure, and check it again tomorrow.`,
         sleep: (_bpm, h) => `You slept over an hour less than usual two nights in a row (${h} h less last night). Keep the weights, skip the last set, and go to bed early.`,
@@ -427,7 +433,8 @@ export const en: SameTexts<typeof ar> = {
         both: (bpm, h) => `Your heart rate is ${bpm} beats above usual and you slept ${h} h less. Take it easy today, and go to bed early tonight.`,
       },
     },
-    basis: (rhr, sleep) => `Against your last 14 days: ${rhr} bpm and ${sleep} h of sleep on average.`,
+    basis: (rhr, sleep) => `Against your last 14 days: ${rhr} bpm${sleep === null ? '' : ` and ${sleep} h of sleep`} on average.`,
+    silent: 'No resting heart rate came in yesterday or today. The strain watch carries on when it does.',
     needDays: (days) => `Needs ${count(days, 'more day', 'more days')} of resting heart rate to know what’s usual for you.`,
   },
   recovery: {
@@ -444,7 +451,7 @@ export const en: SameTexts<typeof ar> = {
         noGym: 'An ordinary day: keep to your usual activity.',
       },
       strained: {
-        label: 'High strain',
+        label: 'Low recovery',
         advice: 'Drop one set from each exercise and stay short of failure.',
         noGym: 'Take it easier today, and go to bed early tonight.',
       },
@@ -459,8 +466,9 @@ export const en: SameTexts<typeof ar> = {
     rhr: 'Resting heart rate',
     perf: 'Strength',
     minutes: 'min',
-    noData: 'Needs at least a week of sleep and resting heart rate to know your own normal.',
-    waiting: 'Last night’s sleep and resting heart rate haven’t arrived from your watch yet.',
+    noData: 'Needs at least a week of sleep or resting heart rate to know your own normal.',
+    waiting: 'Last night hasn’t come in yet.',
+    trainingOnly: 'From your training alone, until there’s sleep or resting heart rate to compare.',
     vsNormal: 'Compared with your own last 30 days. 65 is a normal day for you.',
     deloadTitle: 'Suggestion: an easy week',
     deloadReason: (sleep, rhr, perf) =>

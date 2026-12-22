@@ -79,8 +79,10 @@ export const en: SameTexts<typeof ar> = {
   },
   brief: {
     joint: (name, pct, high) => (high ? `High hidden load on your ${name.toLowerCase()} (${pct}%): go easy on it today` : `${name} ${pct}%: mind your warm-up and form`),
-    plateau: (exercise, workouts, all, kind) =>
-      `${exercise} has been stuck for ${count(workouts, 'workout')}${kind === 'fuel' ? '; food or sleep is why' : ''}${all > 1 ? ` (and ${all - 1} more)` : ''}`,
+    plateau: (exercise, workouts, all, why) => {
+      const cause = why && { food: 'food', recovery: 'recovery', both: 'food and recovery' }[why];
+      return `${exercise} has been stuck for ${count(workouts, 'workout')}${cause ? `, most likely because of your ${cause}` : ''}${all > 1 ? ` (and ${all - 1} more)` : ''}`;
+    },
   },
   joints: {
     title: 'Hidden load on your joints',
@@ -128,7 +130,7 @@ export const en: SameTexts<typeof ar> = {
   },
   sniper: {
     title: 'Plateau finder',
-    kinds: { fuel: 'Food or recovery', training: 'The training itself', unknown: 'Not enough food logged' },
+    kinds: { food: 'Food', recovery: 'Recovery', both: 'Food and recovery', training: 'The training itself', unknown: 'Not enough food logged' },
     stalled: (n, from) => `${count(n, 'workout')} without progress since ${from}`,
     numbers: (last, best) => `Latest estimated 1RM ${last} kg, best before the stall ${best}`,
     compliance: (pct) => `you met food and sleep ${pct}% of the time`,
@@ -137,7 +139,7 @@ export const en: SameTexts<typeof ar> = {
       protein: (g) => `protein was only ${g} g/kg`,
       recovery: (strained, days) => `your resting heart rate and sleep were strained on ${strained} of ${days} days`,
     },
-    fuelAdvice: (reasons) => `${capital(and(reasons))}. Fix food and sleep first and leave the exercise as it is: fuel is the likely cause.`,
+    fuelAdvice: (reasons) => `${capital(and(reasons))}. Fix that first and leave the exercise as it is: it’s the likely cause.`,
     fixes: {
       deload: () => 'A long stall: take a lighter week with half the sets at close to your usual weights, then come back.',
       heavier: (top) => `Top set ${top}: that is a lot of reps, so add 2.5 kg and drop to 8–10 reps.`,

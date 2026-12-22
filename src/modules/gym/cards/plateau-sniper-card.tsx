@@ -13,7 +13,7 @@ import { spacing, useTheme } from '@/core/ui/theme';
 
 import { exerciseLabel } from '../catalog';
 import { formatE1rm, formatTopSet, openExercise } from '../format';
-import type { PlateauKind } from '../logic/plateau-sniper';
+import { type PlateauKind, plateauWhy } from '../logic/plateau-sniper';
 import { type DiagnosedPlateau, loadPlateauSniper } from '../plateau-sniper-overview';
 import { gymText } from '../strings';
 import { GYM_SETS, GYM_WORKOUTS } from '../tables';
@@ -81,7 +81,7 @@ function PlateauRow({ item }: { item: DiagnosedPlateau }) {
             {listText([p.variant, t.stalled(p.stalled, formatShortDate(p.from))])}
           </AppText>
         </View>
-        <Pill label={t.kinds[d.kind]} tone={TONES[d.kind]} />
+        <Pill label={t.kinds[d.kind === 'fuel' ? (plateauWhy(d) ?? 'both') : d.kind]} tone={TONES[d.kind]} />
       </View>
       <AppText>{advice}</AppText>
       <AppText variant="caption" color="textMuted">

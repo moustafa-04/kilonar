@@ -81,6 +81,15 @@ export interface Diagnosis {
   fix: TrainingFix | null;
 }
 
+/** Where the reasons of a fuel plateau lie; null for the other kinds. */
+export type PlateauWhy = 'food' | 'recovery' | 'both';
+
+export function plateauWhy({ reasons }: Diagnosis): PlateauWhy | null {
+  const recovery = reasons.includes('recovery');
+  if (reasons.some((r) => r !== 'recovery')) return recovery ? 'both' : 'food';
+  return recovery ? 'recovery' : null;
+}
+
 /** Fuel and recovery that fall short of these explain a plateau before the training does. */
 export const FUEL_LIMITS = { kcalRatio: 0.9, proteinGPerKg: 1.6, strainedShare: 1 / 3, compliance: 0.85 } as const;
 

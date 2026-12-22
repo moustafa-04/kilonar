@@ -23,6 +23,8 @@ export const SENTINEL = {
 
 export type SentinelLevel = 'calm' | 'strained' | 'alarm';
 export type SentinelCause = 'rhr' | 'sleep' | 'both';
+/** What a calm verdict rests on: both readings, one of them a single short night, or the heart rate alone (yesterday's while last night isn't in). */
+export type CalmBasis = 'both' | 'shortNight' | 'heart' | 'yesterday';
 
 export interface SentinelDayStatus {
   date: IsoDate;
@@ -39,12 +41,17 @@ export type Sentinel =
       level: SentinelLevel;
       /** What raised it; null when calm. */
       cause: SentinelCause | null;
+      /** What a calm verdict can claim; null when it isn't calm. */
+      calm: CalmBasis | null;
       today: SentinelDayStatus;
+      /** Today's resting HR isn't in yet: the one in `today` is yesterday's. */
+      yesterday: boolean;
       baseline: { restingHr: number; sleepMin: number | null };
       /** The last 14 days, oldest first, for the small charts. */
       rhrSeries: number[];
       sleepSeries: number[];
     }
+  /** Days of resting HR still missing before a normal means anything; 0 when nothing came in yesterday or today to judge. */
   | { ok: false; needDays: number };
 
 const mean = (values: readonly number[]) => (values.length > 0 ? values.reduce((s, v) => s + v, 0) / values.length : null);
@@ -82,7 +89,8 @@ function statusOn(byDate: ReadonlyMap<IsoDate, SentinelDay>, date: IsoDate): Sen
  * - Alarm: resting HR 5+ above normal two days running, or raised (3+) with a short night (1 h+ under).
  * - Strained: resting HR 3–4 above, a single day 5+ above, or two short nights running.
  * - Calm otherwise.
- * When today's resting HR isn't in yet, yesterday's stands in.
+ * When today's resting HR isn't in yet, yesterday's stands in. Without
+ * either there is no verdict, except for two short nights running.
  */
 export function sentinel(days: readonly SentinelDay[], date: IsoDate): Sentinel {
   const byDate = new Map(days.filter((d) => d.date <= date).map((d) => [d.date, d]));
@@ -93,10 +101,11 @@ export function sentinel(days: readonly SentinelDay[], date: IsoDate): Sentinel 
   const day = todayRaw.restingHr === null ? addDays(date, -1) : date;
   const today = day === date ? todayRaw : { ...statusOn(byDate, day), sleepMin: todayRaw.sleepMin, sleepDeltaMin: todayRaw.sleepDeltaMin };
   const before = statusOn(byDate, addDays(day, -1));
+  const nightBefore = statusOn(byDate, addDays(date, -1));
 
   const rhr = today.rhrDelta ?? 0;
   const shortTonight = (today.sleepDeltaMin ?? 0) <= -SENTINEL.shortSleepMin;
-  const shortTwice = shortTonight && (before.sleepDeltaMin ?? 0) <= -SENTINEL.shortSleepMin;
+  const shortTwice = shortTonight && (nightBefore.sleepDeltaMin ?? 0) <= -SENTINEL.shortSleepMin;
   const highTwice = rhr >= SENTINEL.rhrHigh && (before.rhrDelta ?? 0) >= SENTINEL.rhrHigh;
   const raised = rhr >= SENTINEL.rhrStrained;
 
@@ -109,6 +118,9 @@ export function sentinel(days: readonly SentinelDay[], date: IsoDate): Sentinel 
     level = 'strained';
     cause = raised && shortTwice ? 'both' : raised ? 'rhr' : 'sleep';
   }
+
+  // A watch in a drawer is not a rested body.
+  if (level === 'calm' && today.rhrDelta === null) return { ok: false, needDays: 0 };
 
   const base = baselineBefore(byDate, date);
   const series = (key: 'restingHr' | 'sleepMin') => {
@@ -123,7 +135,9 @@ export function sentinel(days: readonly SentinelDay[], date: IsoDate): Sentinel 
     ok: true,
     level,
     cause,
+    calm: level !== 'calm' ? null : today.sleepDeltaMin === null ? (day === date ? 'heart' : 'yesterday') : shortTonight ? 'shortNight' : 'both',
     today,
+    yesterday: day !== date,
     baseline: { restingHr: base.restingHr ?? 0, sleepMin: base.sleepMin },
     rhrSeries: series('restingHr'),
     sleepSeries: series('sleepMin'),

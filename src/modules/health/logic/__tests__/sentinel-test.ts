@@ -49,6 +49,32 @@ describe('the nervous-system sentinel', () => {
     expect(s).toMatchObject({ ok: true, level: 'strained', today: { date: addDays(DATE, -1), restingHr: 58, sleepMin: 440 } });
   });
 
+  test('a calm verdict claims no more than what came in', () => {
+    const calm = (yesterday: Partial<SentinelDay>, today: Partial<SentinelDay>) => {
+      const s = sentinel(days(yesterday, today), DATE);
+      return s.ok ? [s.level, s.calm, s.yesterday] : s.needDays;
+    };
+    expect(calm({}, {})).toEqual(['calm', 'both', false]);
+    expect(calm({}, { sleepMin: 380 })).toEqual(['calm', 'shortNight', false]);
+    // Last night's sleep is in and this morning's heart rate isn't, then neither.
+    expect(calm({}, { restingHr: null })).toEqual(['calm', 'both', true]);
+    expect(calm({}, { restingHr: null, sleepMin: null })).toEqual(['calm', 'yesterday', true]);
+    // Nothing raised: no calm to explain.
+    expect(calm({}, { restingHr: 58 })).toEqual(['strained', null, false]);
+  });
+
+  test('a watch that never measures sleep: the heart rate alone, without a normal for sleep', () => {
+    const s = sentinel(days().map((d) => ({ ...d, sleepMin: null })), DATE);
+    expect(s).toMatchObject({ ok: true, level: 'calm', calm: 'heart', baseline: { restingHr: 54, sleepMin: null }, sleepSeries: [] });
+  });
+
+  test('a watch left off since the day before yesterday: no verdict, unless the nights speak for themselves', () => {
+    const off = { restingHr: null, sleepMin: null };
+    expect(sentinel(days(off, off), DATE)).toEqual({ ok: false, needDays: 0 });
+    expect(sentinel(days({ restingHr: null }, { restingHr: null }), DATE)).toEqual({ ok: false, needDays: 0 });
+    expect(level({ restingHr: null, sleepMin: 380 }, { restingHr: null, sleepMin: 385 })).toEqual(['strained', 'sleep']);
+  });
+
   test('under 14 days of resting HR: how many more it needs', () => {
     expect(sentinel(days().slice(-10), DATE)).toEqual({ ok: false, needDays: 5 });
     expect(sentinel([], DATE)).toEqual({ ok: false, needDays: 14 });

@@ -51,11 +51,13 @@ export function RecoveryCard() {
   const { today: r, deload, smartDeload } = data;
   const level = r.score === null ? null : recoveryLevel(r.score, gym);
   const reasons = recoveryReasons(r);
+  // A score this week means the normal is known, so what's missing is last night.
+  const waiting = data.history.slice(-8).some((h) => h.score !== null);
 
   return (
     <Card title={t.title} icon="battery-heart-variant" accent="recoveryHigh" note={t.vsNormal}>
       {r.score === null || !level ? (
-        <AppText color="textMuted">{data.history.some((h) => h.score !== null) ? t.waiting : t.noData}</AppText>
+        <AppText color="textMuted">{waiting ? t.waiting : t.noData}</AppText>
       ) : (
         <>
           <View style={styles.hero}>
@@ -70,6 +72,11 @@ export function RecoveryCard() {
             </View>
           </View>
           {reasons.length > 0 ? <AppText color="textMuted">{reasonSentence(reasons)}</AppText> : null}
+          {r.sleepDeltaMin === null && r.rhrDelta === null ? (
+            <AppText variant="caption" color="textMuted">
+              {t.trainingOnly}
+            </AppText>
+          ) : null}
           <View style={styles.row}>
             <Stat
               label={t.sleep}

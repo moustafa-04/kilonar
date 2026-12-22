@@ -7,7 +7,7 @@ import { Pill, type PillTone } from '@/core/ui/pill';
 import { AppText } from '@/core/ui/text';
 import { spacing, useTheme } from '@/core/ui/theme';
 
-import type { Sentinel, SentinelLevel } from '../logic/sentinel';
+import { SENTINEL, type Sentinel, type SentinelLevel } from '../logic/sentinel';
 import { healthText } from '../strings';
 
 const t = healthText.sentinel;
@@ -18,25 +18,23 @@ const hours = (min: number) => formatDecimal(min / 60, 1, 1);
 export function SentinelSection({ sentinel: s }: { sentinel: Sentinel }) {
   const { colors } = useTheme();
   const advices = useFeatures().includes('gym') ? t.advice : t.adviceNoGym;
+  // Not one resting HR so far: nothing measures it, and asking for days of it would never end.
+  if (!s.ok && s.needDays === SENTINEL.minHistoryDays) return null;
   if (!s.ok) {
     return (
       <View style={[styles.box, { borderColor: colors.border }]}>
         <AppText variant="label" color="textMuted">
           {t.title}
         </AppText>
-        <AppText color="textMuted">{t.needDays(s.needDays)}</AppText>
+        <AppText color="textMuted">{s.needDays > 0 ? t.needDays(s.needDays) : t.silent}</AppText>
       </View>
     );
   }
 
   const d = s.today;
+  const lessSleep = d.sleepDeltaMin === null ? '' : hours(Math.abs(d.sleepDeltaMin));
   const advice =
-    s.level === 'calm'
-      ? t.advice.calm
-      : advices[s.level][s.cause ?? 'rhr'](
-          formatNumber(Math.max(0, d.rhrDelta ?? 0)),
-          d.sleepDeltaMin === null ? '' : hours(Math.abs(d.sleepDeltaMin)),
-        );
+    s.level === 'calm' ? t.calm[s.calm ?? 'both'](lessSleep) : advices[s.level][s.cause ?? 'rhr'](formatNumber(Math.max(0, d.rhrDelta ?? 0)), lessSleep);
   return (
     <View style={[styles.box, { borderColor: colors.border }]}>
       <View style={styles.header}>
@@ -48,7 +46,7 @@ export function SentinelSection({ sentinel: s }: { sentinel: Sentinel }) {
       <View style={styles.row}>
         <View style={styles.col}>
           <AppText variant="caption" color="textMuted">
-            {t.rhr}
+            {s.yesterday && d.restingHr !== null ? t.rhrYesterday : t.rhr}
           </AppText>
           <AppText variant="heading">
             {d.restingHr === null ? '—' : `${formatNumber(d.restingHr)} ${healthText.activity.bpm}`}
@@ -69,7 +67,7 @@ export function SentinelSection({ sentinel: s }: { sentinel: Sentinel }) {
       </View>
       <AppText>{advice}</AppText>
       <AppText variant="caption" color="textMuted">
-        {t.basis(formatNumber(s.baseline.restingHr, 1), s.baseline.sleepMin === null ? '—' : hours(s.baseline.sleepMin))}
+        {t.basis(formatNumber(s.baseline.restingHr, 1), s.baseline.sleepMin === null ? null : hours(s.baseline.sleepMin))}
       </AppText>
     </View>
   );

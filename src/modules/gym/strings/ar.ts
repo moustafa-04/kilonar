@@ -6,7 +6,7 @@ import type { ComparePeriod } from '../logic/compare';
 import type { LoadZone } from '../logic/joint-load';
 import type { Joint } from '../logic/joint-matrix';
 import type { VolumeZone } from '../logic/landmarks';
-import type { PlateauKind, TrainingFix } from '../logic/plateau-sniper';
+import type { PlateauKind, PlateauWhy, TrainingFix } from '../logic/plateau-sniper';
 import type { Level } from '../logic/standards';
 import type { ProgressStatus } from '../logic/strength';
 import type { Muscle } from '../muscles';
@@ -94,8 +94,10 @@ export const ar = {
   brief: {
     joint: (name: string, pct: string, high: boolean) =>
       high ? `ضغط مخفي مرتفع على ${name} (${pct}%): خفّف الحمل عليه اليوم` : `${name} ${pct}%: انتبه للتسخين والتقنية`,
-    plateau: (exercise: string, workouts: number, all: number, kind: PlateauKind) =>
-      `${exercise} ثابت منذ ${formatCount(workouts, WORKOUTS)}${kind === 'fuel' ? '، والسبب الأكل أو النوم' : ''}${all > 1 ? ` (و${all - 1} غيره)` : ''}`,
+    plateau: (exercise: string, workouts: number, all: number, why: PlateauWhy | null) => {
+      const cause = why && { food: 'أكلك', recovery: 'قلة التعافي', both: 'الأكل وقلة التعافي' }[why];
+      return `${exercise} ثابت منذ ${formatCount(workouts, WORKOUTS)}${cause ? `، والسبب الأرجح ${cause}` : ''}${all > 1 ? ` (و${all - 1} غيره)` : ''}`;
+    },
   },
   joints: {
     title: 'الحمل المخفي على المفاصل',
@@ -148,7 +150,7 @@ export const ar = {
   },
   sniper: {
     title: 'قنّاص الثبات',
-    kinds: { fuel: 'ثبات وقود/استشفاء', training: 'ثبات تدريبي حقيقي', unknown: 'سجل الأكل لا يكفي' } satisfies Record<PlateauKind, string>,
+    kinds: { food: 'الأكل', recovery: 'التعافي', both: 'الأكل والتعافي', training: 'التمرين نفسه', unknown: 'سجل الأكل لا يكفي' } satisfies Record<PlateauWhy | Exclude<PlateauKind, 'fuel'>, string>,
     stalled: (n: number, from: string) => `${formatCount(n, WORKOUTS)} بلا تحسّن منذ ${from}`,
     numbers: (last: string, best: string) => `آخر 1RM تقديري ${last} كغ، وأفضله قبل الثبات ${best}`,
     compliance: (pct: string) => `التزامك بالأكل والنوم ${pct}%`,
@@ -157,7 +159,7 @@ export const ar = {
       protein: (g: string) => `البروتين ${g} غ/كغ فقط`,
       recovery: (strained: number, days: number) => `نبضك ونومك كانا متعبين ${strained} من ${days} يوماً`,
     },
-    fuelAdvice: (reasons: readonly string[]) => `${reasons.join('، و')}. عالج الأكل والنوم أولاً، ولا تغيّر التمرين بعد: الثبات غالباً من الوقود.`,
+    fuelAdvice: (reasons: readonly string[]) => `${reasons.join('، و')}. عالج ذلك أولاً ولا تغيّر التمرين بعد، فهو السبب الأرجح للثبات.`,
     fixes: {
       deload: () => 'ثبات طويل: خذ أسبوع تخفيف بنصف المجموعات وأوزان قريبة من المعتادة، ثم ارجع.',
       heavier: (top: string) => `آخر مجموعة ${top}: التكرارات عالية، فارفع الوزن 2.5 كغ وانزل إلى 8–10 تكرارات.`,

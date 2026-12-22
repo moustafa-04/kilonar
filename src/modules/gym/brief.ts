@@ -6,6 +6,7 @@ import { SETTINGS_TABLE } from '@/core/settings/define-settings';
 
 import { exerciseLabel } from './catalog';
 import { loadJointRadar } from './joint-load-overview';
+import { plateauWhy } from './logic/plateau-sniper';
 import { loadPlateauSniper } from './plateau-sniper-overview';
 import { gymText } from './strings';
 import { GYM_SETS, GYM_WORKOUTS } from './tables';
@@ -35,7 +36,7 @@ async function loadItems(db: Db, date: IsoDate): Promise<BriefItem[]> {
       priority: first.diagnosis.kind === 'fuel' ? 45 : 40,
       tone: first.diagnosis.kind === 'fuel' ? 'warning' : 'neutral',
       icon: 'crosshairs-gps',
-      text: t.plateau(exerciseLabel(first.plateau.exercise), first.plateau.stalled, sniper.plateaus.length, first.diagnosis.kind),
+      text: t.plateau(exerciseLabel(first.plateau.exercise), first.plateau.stalled, sniper.plateaus.length, plateauWhy(first.diagnosis)),
       section: 'gym.strength',
     });
   }

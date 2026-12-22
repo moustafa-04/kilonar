@@ -77,16 +77,6 @@ export function HealthConnectScreen() {
     };
   }, []);
 
-  const grant = async () => {
-    try {
-      const now = await requestReadAccess();
-      setGranted(now);
-      setRefused(now.size === 0);
-    } catch (error) {
-      setMessage(errorMessage(error));
-    }
-  };
-
   const syncNow = async () => {
     setSyncing(true);
     setMessage(null);
@@ -97,6 +87,17 @@ export function HealthConnectScreen() {
       setMessage(errorMessage(error));
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const grant = async () => {
+    try {
+      const now = await requestReadAccess();
+      setGranted(now);
+      setRefused(now.size === 0);
+      if (now.size > 0) await syncNow();
+    } catch (error) {
+      setMessage(errorMessage(error));
     }
   };
 

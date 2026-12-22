@@ -12,21 +12,21 @@ const usually = (b: Named, lag: Lag, c: Change) => `your ${b.label} ${are(b)} us
 
 /** English text of the pattern detector. */
 export const en: SameTexts<typeof ar> = {
-  title: 'Discoveries',
+  title: 'Findings',
   subtitle: 'Patterns the app finds in your data',
-  todayTitle: 'This week’s discovery',
+  todayTitle: 'This week’s finding',
   runNow: 'Search now',
   running: 'Searching your data…',
   lastRun: (when, tests, seconds) => `Last search: ${when}, ${tests} tests in ${seconds} s`,
   never: 'No search yet. The app searches every week by itself, and you can start one now.',
   noFindings:
-    'The app checked every relationship it can between your numbers and found no pattern strong enough yet. The rules are strict on purpose, so that chance doesn’t pass for a discovery: a pattern has to repeat in both the first and the second half of your data, and survive a correction for how many were tested. The more days of sleep, steps, weight and calories there are, the better the odds.',
+    'The app checked every relationship it can between your numbers and found no pattern strong enough yet. The rules are strict on purpose, so that chance doesn’t pass for a finding: a pattern has to repeat in both the first and the second half of your data, and survive a correction for how many were tested. The more days of sleep, steps, weight and calories there are, the better the odds.',
   tooEarly: (days) =>
     `Every week the app looks for patterns that repeat in your days, like what your sleep or steps do to your weight and training. It can start once there are at least ${days} to compare.`,
-  noNew: 'No new discoveries this week. The earlier ones still hold.',
+  noNew: 'No new findings this week. The earlier ones still hold.',
   thisWeek: 'New this week',
-  all: 'All current discoveries',
-  open: 'All discoveries',
+  all: 'All current findings',
+  open: 'All findings',
   areas: {
     all: 'All',
     body: 'Body',
@@ -50,14 +50,14 @@ export const en: SameTexts<typeof ar> = {
   details: 'Details',
   hideDetails: 'Hide details',
   notification: {
-    title: 'New discoveries about you',
+    title: 'New findings about you',
     body: (n) => (n === 1 ? 'A new pattern turned up in your data this week' : `${n} new patterns turned up in your data this week`),
   },
   report: {
     searches: 'Searches',
-    newFindings: 'New discoveries',
-    current: 'Current discoveries',
-    strongest: 'Strongest discoveries',
+    newFindings: 'New findings',
+    current: 'Current findings',
+    strongest: 'Strongest findings',
   },
   carbs: {
     title: 'Carbs and performance',

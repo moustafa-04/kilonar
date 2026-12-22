@@ -52,6 +52,8 @@ export const en: SameTexts<typeof ar> = {
     exercises: 'Exercises',
     range: 'Period',
     rangeValue: (from, to) => `${from} to ${to}`,
+    otherLanguage:
+      'The exercise names in this file aren’t in English, so the muscles they work stay unknown. For a full picture, switch Hevy to English, export again and import that file: it takes this one’s place.',
     confirm: 'Import',
     done: 'Imported',
     newWorkouts: 'New workouts',

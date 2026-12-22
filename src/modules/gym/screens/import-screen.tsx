@@ -13,6 +13,7 @@ import { Stat } from '@/core/ui/stat';
 import { AppText } from '@/core/ui/text';
 import { spacing } from '@/core/ui/theme';
 
+import { inAnotherLanguage } from '../catalog';
 import { importHevy, type ImportSummary } from '../hevy/import';
 import { type HevyExport, HevyFormatError, parseHevyCsv } from '../hevy/parse-hevy';
 import { pickHevyFile } from '../hevy/pick-file';
@@ -138,7 +139,7 @@ function Preview({ data, onConfirm }: { data: HevyExport; onConfirm: () => void 
   const dates = data.workouts.map((w) => w.date).sort();
   const first = dates[0];
   const last = dates.at(-1);
-  const exercises = new Set(data.sets.map((s) => s.exercise)).size;
+  const exercises = [...new Set(data.sets.map((s) => s.exercise))];
   return (
     <>
       <AppText variant="label" color="textMuted">
@@ -147,9 +148,10 @@ function Preview({ data, onConfirm }: { data: HevyExport; onConfirm: () => void 
       <View style={styles.row}>
         <Stat label={t.workouts} value={formatInteger(data.workouts.length)} />
         <Stat label={t.sets} value={formatInteger(data.sets.length)} />
-        <Stat label={t.exercises} value={formatInteger(exercises)} />
+        <Stat label={t.exercises} value={formatInteger(exercises.length)} />
       </View>
       {first && last ? <Stat label={t.range} value={t.rangeValue(formatDate(first), formatDate(last))} /> : null}
+      {inAnotherLanguage(exercises) ? <AppText color="textMuted">{t.otherLanguage}</AppText> : null}
       <Button label={t.confirm} icon="check" onPress={onConfirm} />
     </>
   );

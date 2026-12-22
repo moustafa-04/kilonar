@@ -2,8 +2,9 @@ import { runMigrations } from '@/core/db/migrate';
 import { createTestDb } from '@/test-utils/node-db';
 
 import { parseCsv } from '../hevy/csv';
+import { parseHevyDateTime } from '../hevy/dates';
 import { importedThrough, importHevy } from '../hevy/import';
-import { HevyFormatError, parseHevyCsv, parseHevyDateTime } from '../hevy/parse-hevy';
+import { HevyFormatError, parseHevyCsv } from '../hevy/parse-hevy';
 import { gymMigrations } from '../migrations';
 import { listSetRows, loadKnownThrough } from '../repo/gym-repo';
 import { listWorkouts, loadWorkout } from '../repo/workouts-repo';
@@ -34,9 +35,59 @@ describe('parseHevyDateTime', () => {
     expect(parseHevyDateTime('2026-10-23 18:40:12')).toBe('2026-10-23T18:40');
   });
 
+  test('the app in other languages', () => {
+    const written = [
+      '3 أكتوبر 2026, 18:40',
+      '3 oct. 2026, 18:40',
+      '3 Okt. 2026, 18:40',
+      '3 ott 2026, 18:40',
+      '3 out. 2026, 18:40',
+      '3 Eki 2026, 18:40',
+      '3 paź 2026, 18:40',
+      '3 окт. 2026, 18:40',
+      '3 अक्टू॰ 2026, 18:40',
+      '3 10月 2026, 18:40',
+      '3 10월 2026, 18:40',
+    ];
+    for (const date of written) expect([date, parseHevyDateTime(date)]).toEqual([date, '2026-10-03T18:40']);
+  });
+
+  test('hevy.com writes the date as each language does', () => {
+    const written = [
+      'Oct 3, 2026, 6:40\u202fPM',
+      '3 de out. de 2026, 18:40',
+      '3 окт. 2026 г., 18:40',
+      '3 Eki 2026 18:40',
+      '03.10.2026, 18:40',
+      '2026/10/03 18:40',
+      '2026. 10. 3. 오후 6:40',
+      '2026年10月3日 18:40',
+      '2026年10月3日 下午6:40',
+    ];
+    for (const date of written) expect([date, parseHevyDateTime(date)]).toEqual([date, '2026-10-03T18:40']);
+  });
+
+  test('noon and midnight on a 12-hour clock', () => {
+    expect(parseHevyDateTime('Oct 3, 2026, 12:05 AM')).toBe('2026-10-03T00:05');
+    expect(parseHevyDateTime('Oct 3, 2026, 12:05 PM')).toBe('2026-10-03T12:05');
+    expect(parseHevyDateTime('2026年10月3日 中午12:05')).toBe('2026-10-03T12:05');
+  });
+
+  test('every month, however long the word', () => {
+    const months = (words: string) => words.split(' ').map((word) => Number(parseHevyDateTime(`3 ${word} 2026, 18:40`)?.slice(5, 7)));
+    const year = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    expect(months('يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر')).toEqual(year);
+    expect(months('janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.')).toEqual(year);
+    expect(months('janvier février mars avril mai juin juillet août septembre octobre novembre décembre')).toEqual(year);
+    expect(months('Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.')).toEqual(year);
+    expect(months('января февраля марта апреля мая июня июля августа сентября октября ноября декабря')).toEqual(year);
+  });
+
   test('anything else is rejected', () => {
     expect(parseHevyDateTime('Oct 23, 2026')).toBeNull();
     expect(parseHevyDateTime('23 Foo 2026, 18:48')).toBeNull();
+    expect(parseHevyDateTime('2026-13-01 18:48')).toBeNull();
+    expect(parseHevyDateTime('23 Oct 2026, 25:10')).toBeNull();
   });
 });
 
@@ -64,9 +115,22 @@ describe('parseHevyCsv', () => {
     expect(pulldown.map((s) => [s.setIndex, s.weightKg])).toEqual([[0, 79], [1, 79], [2, 65]]);
   });
 
+  test('pounds and miles become kilograms and kilometres', () => {
+    const header = HEADER.replace('weight_kg', 'weight_lbs').replace('distance_km', 'distance_miles');
+    const row = (exercise: string, rest: string) => `"Push","3 Oct 2026, 18:40","3 Oct 2026, 19:40","","${exercise}",,"",0,"normal",${rest}`;
+    const { sets } = parseHevyCsv([header, row('Bench Press (Barbell)', '132.28,5,,,'), row('Squat (Barbell)', '225,5,,,'), row('Running', ',,3.11,1500,')].join('\n'));
+    expect(sets.map((s) => [s.weightKg, s.distanceKm])).toEqual([[60, null], [102.06, null], [null, 5.01]]);
+  });
+
+  test('a line break in a note', () => {
+    const { workouts } = parseHevyCsv([HEADER, ROWS[0]?.replace('"",', '"Slept badly\\nstill strong",')].join('\n'));
+    expect(workouts[0]?.description).toBe('Slept badly\nstill strong');
+  });
+
   test('a file that is not a Hevy export says what is missing', () => {
     expect(() => parseHevyCsv('date,weight\n2026-10-01,75')).toThrow(HevyFormatError);
     expect(() => parseHevyCsv('date,weight\n2026-10-01,75')).toThrow('missing title, start_time');
+    expect(() => parseHevyCsv(CSV.replace('weight_kg', 'weight'))).toThrow('missing weight_kg');
   });
 
   test('each problem has a code for the message on screen', () => {

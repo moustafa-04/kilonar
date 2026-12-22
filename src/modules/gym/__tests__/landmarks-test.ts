@@ -1,6 +1,6 @@
 import { addDays } from '@/core/dates';
 
-import { exerciseLabel, isLifting, logKindOf, muscleOf, musclesByKeyword, musclesOf } from '../catalog';
+import { exerciseLabel, inAnotherLanguage, isLifting, logKindOf, muscleOf, musclesByKeyword, musclesOf } from '../catalog';
 import { EXERCISES } from '../exercises';
 import { volumeRadar, volumeSummary, volumeZone } from '../logic/landmarks';
 import type { SetRow } from '../logic/strength';
@@ -53,8 +53,14 @@ describe('which muscles a set counts for', () => {
   });
 
   test('cardio and stretching are no lifting; everything in the catalog is', () => {
-    expect(['Treadmill', 'Running', 'Stair Machine (Steps)', 'Warm Up'].map(isLifting)).toEqual([false, false, false, false]);
+    expect(['Treadmill', 'Running', 'Stair Machine (Steps)', 'Burpee Broad Jumps', 'Warm Up'].filter(isLifting)).toEqual([]);
     expect(EXERCISES.filter((e) => !isLifting(e.name))).toEqual([]);
+  });
+
+  test('an export in another language is noticed; a few names of one’s own are not', () => {
+    expect(inAnotherLanguage(['Bankdrücken (Langhantel)', 'Kniebeuge (Langhantel)', 'Running'])).toBe(true);
+    expect(inAnotherLanguage(['Bench Press (Barbell)', 'Squat (Barbell)', 'My Own Machine'])).toBe(false);
+    expect(inAnotherLanguage(['Running'])).toBe(false);
   });
 
   test('how a set is written down, and the name on screen', () => {
@@ -74,6 +80,16 @@ describe('which muscles a set counts for', () => {
     ['Pull Up', 'back'],
     ['Hack Squat (Machine)', 'quads'],
     ['Stiff Leg Deadlift', 'hamstrings'],
+    ['Single Arm Tricep Extension (Dumbbell)', 'triceps'],
+    ['Handstand Push Up', 'frontDelts'],
+    ['Plate Squeeze (Svend Press)', 'chest'],
+    ['Clean and Jerk', 'hamstrings'],
+    ['Thruster (Barbell)', 'quads'],
+    ['Glute Ham Raise', 'hamstrings'],
+    ['Front Lever Raise', 'back'],
+    ['Cable Core Pallof Press', 'abs'],
+    ['Suitcase Carry (Dumbbell)', 'forearms'],
+    ['Lying Neck Curls', 'other'],
     ['Something New', 'other'],
   ])('a new name: %s → %s', (exercise, muscle) => {
     expect(muscleOf(exercise)).toBe(muscle);
@@ -139,8 +155,8 @@ describe('volume landmarks', () => {
   });
 
   test('an exercise no rule knows is listed, not guessed', () => {
-    const radar = volumeRadar(sets(TO, 'Sled Push', 3), addDays(TO, -6), TO);
-    expect(radar.unmapped).toEqual(['Sled Push']);
+    const radar = volumeRadar(sets(TO, 'Shoulder Taps', 3), addDays(TO, -6), TO);
+    expect(radar.unmapped).toEqual(['Shoulder Taps']);
     expect(radar.lastTrained).toBe(TO);
   });
 

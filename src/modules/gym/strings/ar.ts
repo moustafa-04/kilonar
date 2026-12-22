@@ -65,6 +65,8 @@ export const ar = {
     exercises: 'التمارين',
     range: 'الفترة',
     rangeValue: (from: string, to: string) => `من ${from} إلى ${to}`,
+    otherLanguage:
+      'أسماء التمارين في هذا الملف ليست بالإنجليزية، فتبقى عضلاتها مجهولة. لصورة كاملة غيّر لغة Hevy إلى الإنجليزية، ثم صدّر الملف من جديد واستورده، فيحلّ محلّ هذا.',
     confirm: 'استيراد',
     done: 'تم الاستيراد',
     newWorkouts: 'حصص جديدة',

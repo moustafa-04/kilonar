@@ -2,14 +2,20 @@ import type { IsoDate } from '@/core/dates';
 import { repairGbkArabic } from '@/core/i18n/mojibake';
 
 import { parseCsv } from './csv';
+import { parseHevyDateTime } from './dates';
 
 /**
  * Hevy's workout export, as seen in a real file (2026-10):
  * title, start_time, end_time, description, exercise_title, superset_id,
  * exercise_notes, set_index, set_type, weight_kg, reps, distance_km,
  * duration_seconds, rpe — one row per set, dates like "23 Oct 2026, 18:40".
+ * In pounds and miles the columns are weight_lbs and distance_miles.
  */
-const REQUIRED = ['title', 'start_time', 'exercise_title', 'set_index', 'set_type', 'weight_kg', 'reps'] as const;
+const REQUIRED = ['title', 'start_time', 'exercise_title', 'set_index', 'set_type', 'reps'] as const;
+
+/** The weight and distance columns there can be, and what turns them into kilograms and kilometres. */
+const TO_KG = { weight_kg: 1, weight_lbs: 1 / 2.20462 };
+const TO_KM = { distance_km: 1, distance_miles: 1.609344 };
 
 export interface HevyWorkout {
   /** Local date-time 'YYYY-MM-DDTHH:MM'. */
@@ -52,26 +58,6 @@ export class HevyFormatError extends Error {
   }
 }
 
-const MONTHS: Record<string, number> = {
-  Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12,
-};
-
-const pad = (n: number | string) => String(n).padStart(2, '0');
-
-/** "23 Oct 2026, 18:40" (Hevy) or ISO "2026-10-23 18:40[:ss]" → "2026-10-23T18:40", or null. */
-export function parseHevyDateTime(value: string): string | null {
-  const hevy = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4}), (\d{1,2}):(\d{2})$/.exec(value.trim());
-  if (hevy) {
-    const [, day, mon, year, hour, minute] = hevy;
-    const month = MONTHS[mon ?? ''];
-    if (!month || !day || !hour) return null;
-    return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${minute}`;
-  }
-  const iso = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(:\d{2})?$/.exec(value.trim());
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}T${iso[4]}:${iso[5]}`;
-  return null;
-}
-
 function optionalNumber(value: string | undefined, where: string): number | null {
   if (value === undefined || value.trim() === '') return null;
   const n = Number(value);
@@ -79,7 +65,8 @@ function optionalNumber(value: string | undefined, where: string): number | null
   return n;
 }
 
-const optionalText = (value: string | undefined) => (value === undefined || value.trim() === '' ? null : value);
+/** Hevy writes a line break inside a note as a backslash and an n. */
+const optionalText = (value: string | undefined) => (value === undefined || value.trim() === '' ? null : value.replace(/\\r\\n|\\n/g, '\n'));
 
 /** Parses and validates the whole file; throws HevyFormatError naming the row and column on bad data. */
 export function parseHevyCsv(text: string): HevyExport {
@@ -88,12 +75,18 @@ export function parseHevyCsv(text: string): HevyExport {
   const header = rows[0];
   if (!header) throw new HevyFormatError('The file is empty', 'empty');
   const index = new Map(header.map((name, i) => [name.trim(), i]));
-  const missing = REQUIRED.filter((name) => !index.has(name));
+  const missing: string[] = REQUIRED.filter((name) => !index.has(name));
+  if (!Object.keys(TO_KG).some((name) => index.has(name))) missing.push('weight_kg');
   if (missing.length > 0) throw new HevyFormatError(`Not a Hevy workout export: missing ${missing.join(', ')}`, 'notHevy');
 
   const get = (row: string[], name: string) => {
     const i = index.get(name);
     return i === undefined ? undefined : row[i];
+  };
+  const measure = (row: string[], units: Record<string, number>, where: string) => {
+    const name = Object.keys(units).find((n) => index.has(n));
+    const value = name === undefined ? null : optionalNumber(get(row, name), `${where} ${name}`);
+    return name === undefined || value === null ? null : Math.round(value * (units[name] ?? 1) * 100) / 100;
   };
 
   const workouts = new Map<string, HevyWorkout>();
@@ -131,9 +124,9 @@ export function parseHevyCsv(text: string): HevyExport {
       exerciseOrder: [...seen.keys()].indexOf(exercise),
       setIndex: count,
       setType: (get(row, 'set_type') ?? '').trim() || 'normal',
-      weightKg: optionalNumber(get(row, 'weight_kg'), `${where} weight_kg`),
+      weightKg: measure(row, TO_KG, where),
       reps: optionalNumber(get(row, 'reps'), `${where} reps`),
-      distanceKm: optionalNumber(get(row, 'distance_km'), `${where} distance_km`),
+      distanceKm: measure(row, TO_KM, where),
       durationS: optionalNumber(get(row, 'duration_seconds'), `${where} duration_seconds`),
       rpe: optionalNumber(get(row, 'rpe'), `${where} rpe`),
       supersetId: optionalText(get(row, 'superset_id')),

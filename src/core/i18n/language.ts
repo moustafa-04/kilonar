@@ -69,11 +69,18 @@ export function pick<T>(texts: Record<Language, T>): T {
   return texts[language];
 }
 
-/** Saves the choice, turns the layout around, and restarts the app's screens in it. */
+/** Turns the native side (page headers, system layout) around with the texts; it takes effect at the next start. */
+function setDirection(rtl: boolean): void {
+  I18nManager.allowRTL(rtl);
+  I18nManager.forceRTL(rtl);
+}
+// A phone in Persian or Hebrew gets the app in English, but would still lay it out from the right.
+if (I18nManager.isRTL !== isRtl) setDirection(isRtl);
+
+/** Saves the choice and restarts the app's screens in it. */
 export async function setLanguage(next: Language): Promise<void> {
   if (next === language) return;
   await Storage.setItem(KEY, next);
-  I18nManager.allowRTL(next === 'ar');
-  I18nManager.forceRTL(next === 'ar');
+  setDirection(next === 'ar');
   await reloadAppAsync('language');
 }

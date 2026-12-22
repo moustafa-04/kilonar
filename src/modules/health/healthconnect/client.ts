@@ -22,7 +22,8 @@ import type { HealthDataType, HealthSource } from './sync';
 
 /** The only file that talks to the native Health Connect module. */
 
-export type HealthConnectAvailability = 'available' | 'not_installed' | 'update_required';
+/** `unsupported`: an Android before 9, where it can't be installed. `not_installed` can also be one too old to use; Android doesn't tell them apart. */
+export type HealthConnectAvailability = 'available' | 'not_installed' | 'unsupported';
 
 const RECORD_TYPES = {
   nutrition: 'Nutrition',
@@ -39,8 +40,7 @@ const PLAY_STORE_URL = 'market://details?id=com.google.android.apps.healthdata';
 export async function getAvailability(): Promise<HealthConnectAvailability> {
   const status = await getSdkStatus();
   if (status === SdkAvailabilityStatus.SDK_AVAILABLE) return 'available';
-  if (status === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) return 'update_required';
-  return 'not_installed';
+  return status === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED ? 'not_installed' : 'unsupported';
 }
 
 let initializing: Promise<boolean> | null = null;

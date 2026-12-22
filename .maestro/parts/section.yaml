@@ -2,4 +2,4 @@ appId: io.github.moustafa04.kilonar
 ---
 - openLink: 'kilonar:///${TAB}?section=${SECTION}'
 - waitForAnimationToEnd: { timeout: 4000 }
-- takeScreenshot: 'tour-${TAB}-${SECTION}'
+- takeScreenshot: '${TAB}-${SECTION}'

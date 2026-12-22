@@ -103,12 +103,8 @@ export function HealthConnectScreen() {
     <Page>
       <Card title={t.status} icon="heart-pulse">
         <AppText variant="heading">{availability ? t.statuses[availability] : '…'}</AppText>
-        {availability === 'not_installed' || availability === 'update_required' ? (
-          <Button
-            label={availability === 'not_installed' ? t.install : t.update}
-            icon="google-play"
-            onPress={() => void openPlayStore()}
-          />
+        {availability === 'not_installed' ? (
+          <Button label={t.install} icon="google-play" onPress={() => void openPlayStore()} />
         ) : null}
       </Card>
 

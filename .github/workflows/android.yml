@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       apk_run:
-        description: Walk through the APK of an earlier run (its id) instead of building one
+        description: Walk through the APK of an earlier run (its id), with the JavaScript as it is now, instead of building one
   workflow_call:
   pull_request:
     paths:
@@ -60,7 +60,7 @@ jobs:
     needs: build
     if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -69,7 +69,7 @@ jobs:
           - api: 26
             flows: first-run
           - api: 36
-            flows: first-run restore tour
+            flows: first-run restore tour everyday first-run:ar restore:ar tour:ar
     name: walk (API ${{ matrix.api }})
     env:
       MAESTRO_CLI_NO_ANALYTICS: '1'
@@ -95,6 +95,16 @@ jobs:
           npm ci
           npm run demo -- en
           npm run demo -- ar
+      - name: Put the current JavaScript in the earlier APK
+        if: inputs.apk_run
+        run: |
+          npx expo export:embed --platform android --dev false --bytecode --entry-file node_modules/expo-router/entry.js \
+            --bundle-output embed/assets/index.android.bundle --assets-dest embed/res
+          (cd embed && zip -0 ../app-release.apk assets/index.android.bundle)
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/zipalign" -f -p 4 app-release.apk aligned.apk
+          keytool -genkeypair -keystore walk.keystore -storepass walking -alias walk -keyalg RSA -dname CN=walk
+          "$tools/apksigner" sign --ks walk.keystore --ks-pass pass:walking --out app-release.apk aligned.apk
       - name: Maestro
         run: |
           curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
@@ -115,6 +125,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disk-size: 4096M
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/walk.sh app-release.apk ${{ matrix.flows }}
       - uses: actions/upload-artifact@v7

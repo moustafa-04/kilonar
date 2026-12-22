@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Run by android.yml with an emulator open: installs the APK, walks through it with Maestro,
 # and leaves the screenshots and the phone's log in walk/.
-#   walk.sh kilonar.apk first-run restore tour
+#   walk.sh kilonar.apk first-run restore tour restore:ar tour:ar      (:ar: with the app in Arabic)
 set -uo pipefail
+app=io.github.moustafa04.kilonar
 apk=$1
 shift
 
@@ -10,6 +11,8 @@ mkdir -p walk
 adb logcat -c || true
 adb logcat -v time > walk/logcat.txt 2> /dev/null &
 trap 'kill %1' EXIT
+# A slow emulator complains about its own apps; its dialogs would cover ours.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$apk" || exit 1
 for file in demo-*.json; do
   [ -e "$file" ] && adb push "$file" "/sdcard/Download/kilonar-$file"
@@ -18,13 +21,24 @@ done
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1 || true
 
 failed=0
-for flow in "$@"; do
-  echo "::group::$flow"
-  (cd walk && maestro test --debug-output "debug/$flow" --flatten-debug-output "../.maestro/$flow.yaml") || {
+for walk in "$@"; do
+  flow=${walk%%:*}
+  words=en
+  [ "$walk" = "$flow:ar" ] && words=ar
+  name=$flow-$words
+  echo "::group::$name"
+  case $flow in
+    first-run | restore)
+      # A phone that has never seen the app, in this language (Android 13 and later can say so per app).
+      adb shell pm clear $app
+      adb shell cmd locale set-app-locales $app --user 0 --locales $words > /dev/null 2>&1 || true
+      ;;
+  esac
+  (cd walk && maestro test -e WORDS=$words --debug-output "$name" --flatten-debug-output "../.maestro/$flow.yaml") || {
     failed=1
-    echo "::error::$flow stopped"
-    adb exec-out screencap -p > "walk/$flow-stopped.png"
-    adb exec-out uiautomator dump /dev/tty > "walk/$flow-stopped.xml" 2>&1 || true
+    echo "::error::$name stopped"
+    adb exec-out screencap -p > "walk/$name-stopped.png"
+    adb exec-out uiautomator dump /dev/tty > "walk/$name-stopped.xml" 2>&1 || true
   }
   echo "::endgroup::"
 done

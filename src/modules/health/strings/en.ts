@@ -129,11 +129,10 @@ export const en: SameTexts<typeof ar> = {
     status: 'Status',
     statuses: {
       available: 'Installed and ready',
-      not_installed: 'Not installed on this phone',
-      update_required: 'Needs an update',
+      not_installed: 'Not installed, or needs an update',
+      unsupported: 'Needs Android 9 or newer',
     },
-    install: 'Install Health Connect',
-    update: 'Update Health Connect',
+    install: 'Open the store',
     permissions: 'Permissions',
     permissionsHint: 'The app only reads. It never writes anything to Health Connect.',
     types: {

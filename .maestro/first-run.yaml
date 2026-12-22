@@ -1,13 +1,23 @@
-# A new person: the four questions, the target, then the first thing logged.
+# A new person: the language, the four questions, the target, then the app itself.
 appId: io.github.moustafa04.kilonar
 name: First run
 ---
 - runScript: words.js
-- launchApp:
-    clearState: true
-    permissions: { all: unset }
+- launchApp: { clearState: false, permissions: { all: unset } }
 - extendedWaitUntil: { visible: '${output.t.start}', timeout: 120000 }
-- takeScreenshot: first-1-welcome
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 0-welcome
+
+# The language tiles turn the whole app around, there and back.
+- runFlow:
+    when: { true: '${WORDS == "en"}' }
+    commands:
+      - tapOn: ${output.t.other}
+      - extendedWaitUntil: { visible: '${output.other.start}', timeout: 60000 }
+      - waitForAnimationToEnd: { timeout: 3000 }
+      - takeScreenshot: 0-welcome-other
+      - tapOn: ${output.other.other}
+      - extendedWaitUntil: { visible: '${output.t.start}', timeout: 60000 }
 - tapOn: ${output.t.start}
 
 - extendedWaitUntil: { visible: '${output.t.male}', timeout: 10000 }
@@ -18,39 +28,47 @@ name: First run
 - inputText: '178'
 - tapOn: ${output.t.weight}
 - inputText: '92'
-- takeScreenshot: first-2-about
+- takeScreenshot: 1-about
 - hideKeyboard
+- tapOn: ${output.t.next}
+- extendedWaitUntil: { visible: '${output.t.cut}', timeout: 10000 }
+
+# The phone's back button goes one question back; the answers are still there.
+- back
+- extendedWaitUntil: { visible: '${output.t.male}', timeout: 10000 }
+- assertVisible: '178'
 - tapOn: ${output.t.next}
 
 - extendedWaitUntil: { visible: '${output.t.cut}', timeout: 10000 }
 - tapOn: ${output.t.cut}
 - waitForAnimationToEnd: { timeout: 3000 }
-- takeScreenshot: first-3-goal
-- scrollUntilVisible: { element: '${output.t.next}', direction: DOWN }
+- takeScreenshot: 2-goal
 - tapOn: ${output.t.next}
 
 - extendedWaitUntil: { visible: '${output.t.sitting}', timeout: 10000 }
 - tapOn: ${output.t.sitting}
 - tapOn: '3'
-- takeScreenshot: first-4-day
+- takeScreenshot: 3-day
 - tapOn: ${output.t.next}
 
 - extendedWaitUntil: { visible: '${output.t.remind}', timeout: 15000 }
-- takeScreenshot: first-5-tracking
+- takeScreenshot: 4-tracking
 - tapOn: ${output.t.next}
 
 - extendedWaitUntil: { visible: '${output.t.open}', timeout: 15000 }
-- takeScreenshot: first-6-plan
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 5-plan
 - tapOn: ${output.t.open}
 - extendedWaitUntil: { visible: '${output.t.hello}', timeout: 15000 }
-- takeScreenshot: first-7-today
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 6-today
 
 - openLink: kilonar:///log?item=health.food
 - extendedWaitUntil: { visible: '${output.t.add}', timeout: 10000 }
-- takeScreenshot: first-8-meal
+- takeScreenshot: 7-meal
 
-# Closing the app and opening it again keeps everything and doesn't ask again.
+# Closed and opened again, it keeps everything and doesn't ask again.
 - stopApp
 - launchApp
 - extendedWaitUntil: { visible: '${output.t.hello}', timeout: 60000 }
-- takeScreenshot: first-9-reopened
+- takeScreenshot: 8-reopened

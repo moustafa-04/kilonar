@@ -18,7 +18,7 @@ import { setupText } from '../strings';
 const t = setupText.tracking;
 
 type Connection =
-  | { kind: 'missing' | 'outdated' | 'ready' | 'reading' | 'refused' }
+  | { kind: 'not_installed' | 'unsupported' | 'ready' | 'reading' | 'refused' }
   | { kind: 'connected'; activityDays: number; foodDays: number }
   | { kind: 'failed'; message: string };
 
@@ -31,10 +31,10 @@ async function read(db: Db): Promise<Connection> {
   return { kind: 'connected', activityDays: activity?.n ?? 0, foodDays: food?.n ?? 0 };
 }
 
-/** Where it stands: allowed already, there to be allowed, or not on the phone. */
+/** Where it stands: allowed already, there to be allowed, not on the phone, or not possible on it. */
 async function look(db: Db): Promise<Connection> {
   const availability = await getAvailability();
-  if (availability !== 'available') return { kind: availability === 'update_required' ? 'outdated' : 'missing' };
+  if (availability !== 'available') return { kind: availability };
   return (await getGrantedTypes()).size > 0 ? read(db) : { kind: 'ready' };
 }
 
@@ -92,14 +92,19 @@ function Status({ now, connect }: { now: Connection | null; connect: () => void 
             : t.found(formatDays(now.activityDays), now.foodDays > 0 ? formatDays(now.foodDays) : null)}
         </AppText>
       );
-    case 'missing':
-    case 'outdated':
+    case 'unsupported':
+      return (
+        <AppText variant="caption" color="textMuted">
+          {t.unsupported}
+        </AppText>
+      );
+    case 'not_installed':
       return (
         <>
           <AppText variant="caption" color="textMuted">
             {t.notInstalled}
           </AppText>
-          <Button label={now.kind === 'missing' ? t.install : t.update} icon="google-play" variant="secondary" onPress={() => void openPlayStore()} />
+          <Button label={t.install} icon="google-play" variant="secondary" onPress={() => void openPlayStore()} />
         </>
       );
     default:

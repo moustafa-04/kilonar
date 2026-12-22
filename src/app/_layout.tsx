@@ -90,6 +90,8 @@ function Screens() {
           headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 17 },
           contentStyle: { backgroundColor: colors.background },
         }}>
+        {/* Only sends on to the first page. */}
+        <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Protected guard={ready} redirectTo="/setup">
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* The logging sheet slides over whatever is open. */}

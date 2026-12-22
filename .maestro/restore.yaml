@@ -1,31 +1,29 @@
-# Someone with a new phone: the demo person's backup, brought back from the first page.
+# Someone with a new phone: a backup brought back from the first page.
 appId: io.github.moustafa04.kilonar
 name: Restore a backup
-env:
-  FILE: kilonar-demo-en.json
 ---
 - runScript: words.js
-- launchApp:
-    clearState: true
-    permissions: { all: unset }
+- launchApp: { clearState: false, permissions: { all: unset } }
 - extendedWaitUntil: { visible: '${output.t.restore}', timeout: 120000 }
 - tapOn: ${output.t.restore}
 - extendedWaitUntil: { visible: '${output.t.fromFile}', timeout: 10000 }
-- takeScreenshot: restore-1-backup
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 1-backup
 - tapOn: ${output.t.fromFile}
-- waitForAnimationToEnd: { timeout: 5000 }
-- takeScreenshot: restore-2-picker
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 2-picker
 # The phone's own file picker opens on the recent files, or needs to be shown to the downloads.
 - runFlow:
-    when: { notVisible: '${FILE}' }
+    when: { notVisible: 'kilonar-demo-${WORDS}.json' }
     commands:
       - tapOn: Show roots
       - waitForAnimationToEnd: { timeout: 3000 }
       - tapOn: Downloads
       - waitForAnimationToEnd: { timeout: 3000 }
-- tapOn: ${FILE}
+- tapOn: 'kilonar-demo-${WORDS}.json'
 - extendedWaitUntil: { visible: '${output.t.confirmTitle}', timeout: 20000 }
-- takeScreenshot: restore-3-confirm
+- takeScreenshot: 3-confirm
 - tapOn: ${output.t.confirm}
 - extendedWaitUntil: { visible: '${output.t.hello}', timeout: 60000 }
-- takeScreenshot: restore-4-today
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: 4-today

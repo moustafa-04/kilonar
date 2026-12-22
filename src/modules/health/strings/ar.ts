@@ -160,11 +160,10 @@ export const ar = {
     status: 'الحالة',
     statuses: {
       available: 'مثبّت وجاهز',
-      not_installed: 'غير مثبّت على هذا الهاتف',
-      update_required: 'يحتاج إلى تحديث',
+      not_installed: 'غير مثبّت، أو يحتاج إلى تحديث',
+      unsupported: 'يحتاج إلى أندرويد 9 أو أحدث',
     },
-    install: 'تثبيت Health Connect',
-    update: 'تحديث Health Connect',
+    install: 'فتح المتجر',
     permissions: 'الصلاحيات',
     permissionsHint: 'يقرأ التطبيق فقط ولا يكتب شيئاً في Health Connect.',
     types: {

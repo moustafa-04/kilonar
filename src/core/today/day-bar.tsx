@@ -90,7 +90,7 @@ function Plate({ item: { log, state }, index }: { item: QuickLogNow; index: numb
           ) : null}
         </Animated.View>
       </View>
-      <AppText variant="caption" color={open ? 'text' : 'textMuted'} numberOfLines={1} style={styles.label}>
+      <AppText variant="caption" color={open ? 'text' : 'textMuted'} numberOfLines={1} adjustsFontSizeToFit style={styles.label}>
         {log.label}
       </AppText>
     </Pressable>

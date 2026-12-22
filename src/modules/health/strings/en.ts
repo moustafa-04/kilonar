@@ -432,7 +432,7 @@ export const en: SameTexts<typeof ar> = {
     },
     sleep: 'Sleep',
     rhr: 'Resting heart rate',
-    perf: 'Training performance',
+    perf: 'Strength',
     minutes: 'min',
     noData: 'Needs at least a week of sleep and resting heart rate to know your own normal.',
     vsNormal: 'Compared with your own last 30 days. 65 is a normal day for you.',

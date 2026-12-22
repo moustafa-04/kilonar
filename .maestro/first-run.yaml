@@ -50,6 +50,7 @@ name: First run
 
 - extendedWaitUntil: { visible: '${output.t.sitting}', timeout: 10000 }
 - tapOn: ${output.t.sitting}
+- scrollUntilVisible: { element: '3', direction: DOWN }
 - tapOn: '3'
 - takeScreenshot: 3-day
 - tapOn: ${output.t.next}

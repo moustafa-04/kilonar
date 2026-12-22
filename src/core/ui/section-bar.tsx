@@ -14,11 +14,14 @@ interface Slot {
 }
 
 const SLIDE = { duration: 220, easing: Easing.out(Easing.cubic) };
+const FONT_SIZE = 15;
+const WORD_PADDING = spacing.xs;
 
 /**
  * A tab's sections side by side on one bar; the marker slides along it to the
  * one shown. Each slot is as wide as its word plus an equal share of what is
- * left, so five English words still fit a narrow phone.
+ * left, so five English words still fit a narrow phone. With large text on
+ * one they all get smaller together, so that none is cut.
  */
 export function SectionBar<T extends string>({
   options,
@@ -32,6 +35,7 @@ export function SectionBar<T extends string>({
   const { colors } = useTheme();
   const [barWidth, setBarWidth] = useState(0);
   const [slots, setSlots] = useState<Partial<Record<string, { x: number; width: number }>>>({});
+  const [fit, setFit] = useState(1);
   const measured = slots[value];
   // Layouts are measured from the left; the marker starts where the reading does.
   const slot: Slot | null = measured && barWidth > 0 ? { at: isRtl ? barWidth - measured.x - measured.width : measured.x, width: measured.width } : null;
@@ -41,8 +45,23 @@ export function SectionBar<T extends string>({
     setSlots((now) => (now[id]?.x === x && now[id]?.width === width ? now : { ...now, [id]: { x, width } }));
   };
 
+  const widths = options.flatMap((o) => slots[o.value]?.width ?? []);
+  const taken = widths.reduce((sum, width) => sum + width, 0);
+  if (barWidth > 0 && widths.length === options.length && taken > barWidth + 1) {
+    const padding = options.length * 2 * WORD_PADDING;
+    setFit((fit * 0.99 * (barWidth - padding)) / (taken - padding));
+    setSlots({});
+  }
+  const size = { fontSize: FONT_SIZE * fit };
+
   return (
-    <View accessibilityRole="tablist" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={styles.bar}>
+    <View
+      accessibilityRole="tablist"
+      onLayout={(e) => {
+        setBarWidth(e.nativeEvent.layout.width);
+        setFit(1);
+      }}
+      style={styles.bar}>
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -55,11 +74,11 @@ export function SectionBar<T extends string>({
             onPress={() => onChange(o.value)}
             style={({ pressed }) => [styles.option, pressed && { opacity: 0.7 }]}>
             {/* The bold word keeps the slot's width whether it is selected or not. */}
-            <AppText numberOfLines={1} importantForAccessibility="no" style={[styles.label, styles.selected, !selected && styles.unseen]}>
+            <AppText numberOfLines={1} importantForAccessibility="no" style={[styles.label, size, styles.selected, !selected && styles.unseen]}>
               {o.label}
             </AppText>
             {selected ? null : (
-              <AppText numberOfLines={1} color="textMuted" style={[styles.label, styles.over]}>
+              <AppText numberOfLines={1} color="textMuted" style={[styles.label, size, styles.over]}>
                 {o.label}
               </AppText>
             )}
@@ -95,8 +114,8 @@ function Marker({ slot, color }: { slot: Slot; color: string }) {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', height: touchTarget },
-  option: { flexGrow: 1, flexShrink: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs },
-  label: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 24 },
+  option: { flexGrow: 1, flexShrink: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: WORD_PADDING },
+  label: { fontFamily: fonts.medium, lineHeight: 24 },
   selected: { fontFamily: fonts.semibold },
   unseen: { opacity: 0 },
   over: { position: 'absolute' },

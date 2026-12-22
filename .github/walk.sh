@@ -13,10 +13,16 @@ adb logcat -v time > walk/logcat.txt 2> /dev/null &
 trap 'kill %1' EXIT
 # A slow emulator complains about its own apps; its dialogs would cover ours.
 adb shell settings put global hide_error_dialogs 1
+# A tidy status bar, so the screenshots can go straight into the README.
+adb shell settings put global sysui_demo_allowed 1
+for bar in 'enter' 'notifications -e visible false' 'battery -e level 100 -e plugged false' 'network -e wifi show -e level 4' 'network -e mobile hide'; do
+  adb shell am broadcast -a com.android.systemui.demo -e command $bar > /dev/null
+done
 adb install -r "$apk" || exit 1
 for file in demo-*.json; do
   [ -e "$file" ] && adb push "$file" "/sdcard/Download/kilonar-$file"
 done
+adb push .maestro/hevy.csv /sdcard/Download/hevy.csv
 # The file picker lists what the phone has scanned.
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1 || true
 
@@ -32,6 +38,11 @@ for walk in "$@"; do
       # A phone that has never seen the app, in this language (Android 13 and later can say so per app).
       adb shell pm clear $app
       adb shell cmd locale set-app-locales $app --user 0 --locales $words > /dev/null 2>&1 || true
+      ;;
+    import)
+      id=$(adb shell "content query --uri content://media/external/file --projection _id --where \"_display_name='hevy.csv'\"" | grep -o '_id=[0-9]*' | head -1 | cut -d= -f2)
+      adb shell am force-stop $app
+      adb shell am start -a android.intent.action.SEND -t text/csv --eu android.intent.extra.STREAM "content://media/external/file/$id" --grant-read-uri-permission -p $app
       ;;
   esac
   (cd walk && maestro test -e WORDS=$words --debug-output "$name" --flatten-debug-output "../.maestro/$flow.yaml") || {

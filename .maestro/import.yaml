@@ -1,0 +1,13 @@
+# walk.sh has shared hevy.csv to the app from Android's share menu, with the app closed.
+appId: io.github.moustafa04.kilonar
+name: Import from Hevy
+---
+- extendedWaitUntil: { visible: In the file, timeout: 90000 }
+- assertVisible: hevy.csv
+- takeScreenshot: 1-in-the-file
+- tapOn: Import
+- extendedWaitUntil: { visible: Imported, timeout: 30000 }
+- takeScreenshot: 2-imported
+- tapOn: Back to the gym
+- extendedWaitUntil: { visible: '.*Bench Press.*', timeout: 15000 }
+- takeScreenshot: 3-log

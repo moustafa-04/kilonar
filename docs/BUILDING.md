@@ -37,7 +37,7 @@ Copy the file to the phone, then: Settings, Backup, Restore from a file. It repl
 
 ### Walk through it
 
-`.maestro/` has walks for [Maestro](https://maestro.mobile.dev): a first run, restoring a backup, every section. The **Android** workflow runs them on the oldest and the newest Android and keeps the screenshots.
+`.maestro/` has walks for [Maestro](https://maestro.mobile.dev): a first run, restoring a backup, every section, an ordinary day; in English and in Arabic. The **Android** workflow runs them on the oldest and the newest Android and keeps the screenshots. Give it the id of an earlier run and it takes that run's APK with the JavaScript as it is now, which saves the long build when nothing native has changed.
 
 ## How it's put together
 

@@ -15,21 +15,27 @@ name: An ordinary day
 - tapOn: { text: 'Done 2', index: 0 }
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: workout-2-ticked
+# A number is typed over, not added to.
+- tapOn: { text: 'kg 3', index: 0 }
+- inputText: '90'
+- extendedWaitUntil: { visible: '90', timeout: 5000 }
+- takeScreenshot: workout-3-typed
+- hideKeyboard
 # The back button closes the list of exercises first, then the workout, which waits as it was.
 - scrollUntilVisible: { element: Add exercise, direction: DOWN, timeout: 60000 }
 - tapOn: Add exercise
 - extendedWaitUntil: { visible: Choose an exercise, timeout: 10000 }
-- takeScreenshot: workout-3-exercises
+- takeScreenshot: workout-4-exercises
 - back
 - extendedWaitUntil: { visible: 'Save \(2 of .*', timeout: 10000 }
 - back
 - extendedWaitUntil: { visible: Continue the workout, timeout: 10000 }
-- takeScreenshot: workout-4-waiting
+- takeScreenshot: workout-5-waiting
 - tapOn: Continue the workout
 - extendedWaitUntil: { visible: 'Save \(2 of .*', timeout: 10000 }
 - tapOn: 'Save \(2 of .*'
 - extendedWaitUntil: { visible: Start a workout, timeout: 10000 }
-- takeScreenshot: workout-5-saved
+- takeScreenshot: workout-6-saved
 
 - openLink: kilonar:///backup
 - extendedWaitUntil: { visible: Export a backup now, timeout: 10000 }

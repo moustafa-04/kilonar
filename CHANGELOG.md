@@ -1,12 +1,12 @@
 # Changelog
 
-## 1.0.1
+## 1.0.2
 
 - The app only speaks about what it has measured. Without sleep data, the strain watch no longer calls your night normal; after days without your watch it waits instead of judging; and when an exercise is stuck, it names the likely cause: your food, your recovery or both.
 - Without the gym log, the advice on recovery, strain and water is about your day, not about weights and sets.
 - Findings: only the filters with something behind them, and the same name everywhere.
 
-Download `kilonar-1.0.1.apk` on your phone and open it. Over 1.0.0 it installs as an update, and your data stays.
+Download `kilonar-1.0.2.apk` on your phone and open it. Over 1.0.0 it installs as an update, and your data stays.
 
 ---
 
@@ -16,7 +16,7 @@ Download `kilonar-1.0.1.apk` on your phone and open it. Over 1.0.0 it installs a
 - من لا يستخدم سجل الجيم يرى نصائح التعافي والإجهاد والماء عن يومه، لا عن الأوزان والمجموعات.
 - الاكتشافات: لا تظهر من التصنيفات إلا ما فيه شيء.
 
-نزّل `kilonar-1.0.1.apk` على هاتفك وافتحه. وإن كان عندك 1.0.0 فسيُثبَّت فوقه وتبقى بياناتك.
+نزّل `kilonar-1.0.2.apk` على هاتفك وافتحه. وإن كان عندك 1.0.0 فسيُثبَّت فوقه وتبقى بياناتك.
 
 </div>
 

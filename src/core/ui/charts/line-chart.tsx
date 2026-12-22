@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
+import { AppText } from '../text';
 import { fonts, useTheme } from '../theme';
 
 import { linearScale, niceDomain, spreadTicks } from './scale';
@@ -93,6 +94,7 @@ export function LineChart({
   const ready = width > 0 && xs.length > 0;
 
   let content = null;
+  let names = null;
   if (ready) {
     const xMin = Math.min(...xs);
     const xMax = Math.max(...xs);
@@ -104,6 +106,12 @@ export function LineChart({
     const path = (points: readonly ChartPoint[]) =>
       points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(' ');
 
+    // Over the drawing, not in it: react-native-svg draws Arabic letter by letter, unjoined.
+    names = targets.map((g) => (
+      <AppText key={g.y} style={[styles.target, { top: y(g.y) + 2, color: g.color }]}>
+        {g.label}
+      </AppText>
+    ));
     content = (
       <Svg width={width} height={height}>
         {shades.map((s, i) => {
@@ -197,12 +205,6 @@ export function LineChart({
         {targets.map((g) => (
           <Line key={`t${g.y}`} x1={PADDING.left} x2={plotRight} y1={y(g.y)} y2={y(g.y)} stroke={g.color} strokeWidth={1.5} strokeDasharray="8 5" />
         ))}
-        {targets.map((g) => (
-          <SvgText key={`tl${g.y}`} x={PADDING.left + 2} y={y(g.y) + 15} fontSize={12} fontFamily={fonts.medium} fill={g.color} textAnchor="start">
-            {g.label}
-          </SvgText>
-        ))}
-
         {dotSets.flatMap((d, i) =>
           d.points.map((p, j) =>
             d.shape === 'square' ? (
@@ -228,6 +230,11 @@ export function LineChart({
   return (
     <View style={{ direction: 'ltr', height }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {content}
+      {names}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  target: { position: 'absolute', left: PADDING.left + 2, fontSize: 12, lineHeight: 17, fontFamily: fonts.medium },
+});

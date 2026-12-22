@@ -63,12 +63,26 @@ name: First run
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 6-today
 
+# A first meal: 1,910 kcal for the day become 1,590.
 - openLink: kilonar:///log?item=health.food
 - extendedWaitUntil: { visible: '${output.t.add}', timeout: 10000 }
+- tapOn: ${output.t.ate}
+- inputText: Omelette
+- tapOn: ${output.t.kcal}
+- inputText: '320'
+- tapOn: ${output.t.protein}
+- inputText: '24'
 - takeScreenshot: 7-meal
+- tapOn: ${output.t.add}
+- extendedWaitUntil: { visible: '.*Omelette.*', timeout: 10000 }
+- hideKeyboard
+- takeScreenshot: 8-meal-added
+- back
+- extendedWaitUntil: { visible: '.*1,590.*', timeout: 10000 }
 
 # Closed and opened again, it keeps everything and doesn't ask again.
 - stopApp
 - launchApp
 - extendedWaitUntil: { visible: '${output.t.hello}', timeout: 60000 }
-- takeScreenshot: 8-reopened
+- extendedWaitUntil: { visible: '.*1,590.*', timeout: 20000 }
+- takeScreenshot: 9-reopened

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { today } from '@/core/dates';
@@ -44,11 +44,17 @@ function message(error: unknown): string {
 export function BackupScreen() {
   const db = useDb();
   const setupDone = useCoreSettings().setupDoneAt !== null;
+  const [fromSetup] = useState(!setupDone);
   const { data: settings } = useDbQuery([SETTINGS_TABLE], (d) => backupSettings.load(d));
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
   const [driveFiles, setDriveFiles] = useState<DriveBackup[] | null>(null);
   const [upgradeFiles] = useState(listUpgradeBackups);
+
+  // A backup restored from the setup brings its answers with it, and the setup's page is gone: on to the app.
+  useEffect(() => {
+    if (fromSetup && setupDone) router.replace('/today');
+  }, [fromSetup, setupDone]);
 
   const run = async (task: () => Promise<string | void>) => {
     setBusy(true);
@@ -75,8 +81,6 @@ export function BackupScreen() {
             const result = await restoreBackup(db, backup, backupTableList(getActiveModules()));
             // What was restored is a copy too: no need to ask for one yet.
             await backupSettings.save(db, 'lastFileBackupAt', backup.createdAt);
-            // The setup's answers came with it: back on its page, the app opens by itself.
-            if (!setupDone) router.dismissAll();
             return t.restored(formatInteger(result.rows));
           }),
       },

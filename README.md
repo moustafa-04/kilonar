@@ -52,7 +52,7 @@ And four extras for those who need them, off until you turn them on: **Ramadan m
 
 Small updates arrive by themselves the next time you open the app. When there's a new version to download, the app tells you; installing it over the old one keeps your data.
 
-Food, steps, sleep and heart rate come from [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata), which is part of Android 14 and later and a free app before that. It's optional: everything can be typed in.
+Food, steps, sleep and heart rate come from [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata), which is part of Android 14 and later and a free app on Android 9 to 13. It's optional: everything can be typed in.
 
 ## Your data
 

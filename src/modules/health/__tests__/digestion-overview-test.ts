@@ -163,7 +163,7 @@ describe('the digestion log', () => {
     expect(text).toContain('أطول فترة متتالية بدون حمام: يومان');
     expect(text).toContain('القوام: قاسي 0، طبيعي 8، طري 0');
     expect(text).toContain('إحساس بإفراغ كامل: 4 من 8');
-    expect(text).toContain('المتوسط 1.4 خلال 10 أيام مسجّلة، والأعلى 5');
+    expect(text).toContain('المتوسط 1.4، مسجّلة في 10 أيام، والأعلى 5');
     expect(text).toContain('Peppermint oil: 3 أيام، المجموع 6 حبات');
     expect(text).toContain('وليست تشخيصاً');
   });

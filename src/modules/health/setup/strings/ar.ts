@@ -1,3 +1,5 @@
+import { oblique } from '@/core/i18n/arabic';
+
 import type { GoalBlock } from '../../logic/healthy-weight';
 import type { ActivityLevel } from '../../settings';
 import type { ProgramType } from '../../types';
@@ -83,7 +85,7 @@ export const ar = {
     connect: 'ربط Health Connect',
     connecting: 'جارٍ القراءة…',
     connected: 'متصل',
-    found: (activity: string, food: string | null) => (food === null ? `وصل نشاط ${activity}.` : `وصل نشاط ${activity}، وأكل ${food}.`),
+    found: (activity: string, food: string | null) => (food === null ? `وصل نشاط ${oblique(activity)}.` : `وصل نشاط ${oblique(activity)}، وأكل ${oblique(food)}.`),
     foundNothing: 'لا شيء فيه بعد. متى كتب فيه تطبيق أو ساعة، يصل تلقائياً.',
     install: 'فتح المتجر',
     notInstalled: 'غير مثبّت على هاتفك، أو يحتاج إلى تحديث. يمكنك ربطه لاحقاً من الإعدادات.',

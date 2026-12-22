@@ -1,7 +1,13 @@
-# walk.sh has shared hevy.csv to the app from Android's share menu, with the app closed.
+# hevy.csv shared to the app from Android's Files, where walk.sh has opened the downloads.
 appId: io.github.moustafa04.kilonar
 name: Import from Hevy
 ---
+- extendedWaitUntil: { visible: hevy.csv, timeout: 60000 }
+- longPressOn: hevy.csv
+- tapOn: Share
+- extendedWaitUntil: { visible: KiloNar, timeout: 20000 }
+- takeScreenshot: 0-share
+- tapOn: KiloNar
 - extendedWaitUntil: { visible: In the file, timeout: 90000 }
 - assertVisible: hevy.csv
 - takeScreenshot: 1-in-the-file

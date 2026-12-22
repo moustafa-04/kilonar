@@ -1,4 +1,5 @@
 import { APP_NAME } from '@/core/app-info';
+import { oblique } from '@/core/i18n/arabic';
 import { type CountWords, formatCount } from '@/core/i18n/format';
 
 import type { HealthDataType } from '../healthconnect/sync';
@@ -182,7 +183,7 @@ export const ar = {
     neverSynced: 'لم تتم أي مزامنة بعد.',
     lastError: (message: string) => `فشلت آخر مزامنة: ${message}`,
     synced: (nutritionDays: string, activityDays: string) =>
-      `تمت المزامنة: بيانات طعام لـ${nutritionDays}، وبيانات نشاط لـ${activityDays}.`,
+      `تمت المزامنة: بيانات طعام لـ${oblique(nutritionDays)}، وبيانات نشاط لـ${oblique(activityDays)}.`,
     autoSync: 'تتم المزامنة تلقائياً عند فتح التطبيق وعند العودة إليه.',
     check: {
       title: 'ما يصل من تطبيق الطعام',
@@ -196,7 +197,7 @@ export const ar = {
         none: 'لم يصل أي سجل طعام في هذه الأيام. تأكد أن تطبيق الطعام متصل بـ Health Connect ومسموح له بالكتابة.',
       },
       records: 'السجلات',
-      recordsValue: (records: string, days: string) => `${records} سجلاً في ${days}`,
+      recordsValue: (records: string, days: string) => `${records} سجلاً في ${oblique(days)}`,
       apps: 'من أي تطبيق',
       names: 'أسماء الأكلات',
       noNames: 'لا تحمل السجلات أسماء',
@@ -254,7 +255,7 @@ export const ar = {
     latest: (date: string) => `آخر قياس: ${date}`,
     latestAgainst: (date: string, before: string) => `قياس ${date} مقابل ${before}`,
     same: 'كما كان',
-    nextIn: (days: string) => `القياس القادم بعد ${days}`,
+    nextIn: (days: string) => `القياس القادم بعد ${oblique(days)}`,
     due: 'حان وقت القياس',
     dueBody: 'حان وقت القياس. القياس المنتظم يكشف ما لا يقوله الميزان وحده: هل التغيّر في الدهون أم في العضل.',
     empty: {
@@ -307,7 +308,7 @@ export const ar = {
   },
   composition: {
     title: 'الخصر مقابل الوزن',
-    period: (days: string, from: string, to: string) => `خلال ${days} (من ${from} إلى ${to})`,
+    period: (days: string, from: string, to: string) => `خلال ${oblique(days)} (من ${from} إلى ${to})`,
     waist: 'الخصر',
     weight: 'الوزن الاتجاهي',
     perMonth: 'سم شهرياً',
@@ -324,7 +325,7 @@ export const ar = {
     insufficient: (logged: number, needed: number) =>
       `يحتاج الحساب إلى ${needed} يوماً من السعرات المسجّلة على الأقل، ولديك ${logged}.`,
     basis: (avg: string, change: string, days: string) =>
-      `متوسط ما أكلته ${avg} سعرة، وتغيّر الوزن الاتجاهي ${change} كغ خلال ${days}.`,
+      `متوسط ما أكلته ${avg} سعرة، وتغيّر الوزن الاتجاهي ${change} كغ خلال ${oblique(days)}.`,
     missing: (dates: string) => `أيام بلا سعرات (لم تُحسب صفراً): ${dates}`,
     incomplete: (dates: string) => `أيام تبدو غير مكتملة التسجيل (استُبعدت من الحساب): ${dates}`,
     target: 'هدف هذا الأسبوع',
@@ -344,7 +345,7 @@ export const ar = {
     notes: {
       base: (kcal: string, pct: string) => `الأساس: ${kcal} سعرة يومياً لمعدّل ${pct}% من وزنك أسبوعياً، منتصف نطاق البرنامج.`,
       transition: (days: string) =>
-        `أول 3 أسابيع من البرنامج: تغيّر الوزن فيها ماء وغلايكوجين غالباً، فلا يُصحَّح الهدف بحسبه قبل ${days}.`,
+        `أول 3 أسابيع من البرنامج: تغيّر الوزن فيها ماء وغلايكوجين غالباً، فلا يُصحَّح الهدف بحسبه قبل ${oblique(days)}.`,
       measured: 'الاحتياج مقيس من أكلك ووزنك الفعليين، فسرعة تغيّر وزنك محسوبة فيه تلقائياً.',
       rate: (pct: string, kcal: string) =>
         `وزنك يتغيّر ${pct}% أسبوعياً، خارج نطاق البرنامج، فعُدّل الهدف ${kcal} سعرة. قبل المعايرة يُصحَّح نصف الفرق فقط وبحد 150 سعرة، والتصحيح لا يتراكم من أسبوع لآخر؛ المعايرة هي التي تقيس احتياجك الحقيقي.`,
@@ -507,12 +508,12 @@ export const ar = {
       fatConfirmed: (bulk: boolean, days: number) =>
         `${bulk ? 'بلغت حدّ الدهون' : 'بلغت نسبة الدهون المستهدفة'} على القياسات النظيفة ${days} أيام متتالية: جهّز المرحلة التالية`,
       fatAt: (since: string, days: number) => `الخصر النظيف عند حدّ الدهون منذ ${since}: التأكيد بعد ${days} أيام متتالية، تابع القياسات النظيفة`,
-      fatNear: (left: string) => `اقتربت من حدّ الدهون (≈ بعد ${left}): تابع القياسات النظيفة`,
+      fatNear: (left: string) => `اقتربت من حدّ الدهون (≈ بعد ${oblique(left)}): تابع القياسات النظيفة`,
       fatUnsure: (worth: string, need: number, days: number) =>
         `حدّ الدهون قريب، لكن لا بيانات كافية: ${worth} من ${need} قياسات خصر نظيفة في آخر ${days} أيام`,
       goalConfirmed: (days: number) => `بلغت وزنك المستهدف على الوزن الاتجاهي النظيف ${days} أيام متتالية`,
       goalAt: (since: string) => `وزنك الاتجاهي النظيف عند المستهدف منذ ${since}`,
-      goalNear: (left: string) => `وزنك المستهدف بعد ${left}`,
+      goalNear: (left: string) => `وزنك المستهدف بعد ${oblique(left)}`,
       goalUnsure: 'وزنك المستهدف قريب: سجّل وزنك هذا الأسبوع لتأكيده',
     },
     water: (l: string) => `الماء اليوم ${l} لتر`,
@@ -544,7 +545,7 @@ export const ar = {
     food: 'الأكل',
     workout: 'التمرين',
     tape: 'القياس',
-    tapeIn: (days: string) => `بعد ${days}`,
+    tapeIn: (days: string) => `بعد ${oblique(days)}`,
     went: 'دخلت الحمام',
     didNotGo: 'بلا حمام',
     bloat: (n: number) => `نفخة ${n}`,
@@ -596,7 +597,7 @@ export const ar = {
     consistency: (hard: number, normal: number, soft: number) => `القوام: قاسي ${hard}، طبيعي ${normal}، طري ${soft}`,
     complete: (yes: number, all: number) => `إحساس بإفراغ كامل: ${yes} من ${all}`,
     bloating: 'النفخة، من 0 (لا شيء) إلى 5 (شديدة)',
-    bloatAvg: (avg: string, days: string, max: number) => `المتوسط ${avg} خلال ${days} مسجّلة، والأعلى ${max}`,
+    bloatAvg: (avg: string, days: string, max: number) => `المتوسط ${avg}، مسجّلة في ${oblique(days)}، والأعلى ${max}`,
     highDays: (n: string) => `أيام بنفخة 4 أو 5: ${n}`,
     supplements: 'المكملات',
     supplement: (name: string, days: string, count: string) => `${name}: ${days}، المجموع ${count}`,
@@ -637,7 +638,7 @@ export const ar = {
     markedDay: 'اليوم معلَّم «منفوخ»: وزنه وخصره خارج حساب حدّ الدهون.',
     tagsTitle: 'النفخة مع كل نوع أكل',
     where: 'النفخة والحمام يُسجَّلان من زر التسجيل أو من قسم الجسم.',
-    needMore: (logged: string, left: string) => `بحاجة لبيانات أكثر: سجّلت النفخة في ${logged} من 14. تظهر النتائج بعد ${left} أخرى.`,
+    needMore: (logged: string, left: string) => `بحاجة لبيانات أكثر: سجّلت النفخة في ${oblique(logged)} من 14. تظهر النتائج بعد ${oblique(left)}.`,
     tagLine: (name: string, withAvg: string, withoutAvg: string, diff: string, days: string) =>
       `${name}: ${withAvg} في أيامه (${days}) مقابل ${withoutAvg} بدونه، الفرق ${diff}`,
     noTags: 'لا يوجد نوع أكل علّمته في 3 أيام على الأقل حتى الآن.',
@@ -647,7 +648,7 @@ export const ar = {
     foodsNote: 'يُحسب الطعام ليومه ولليوم التالي.',
     trialTitle: (name: string) => `قبل ${name} وبعده`,
     trialWaiting: (before: string, after: string) =>
-      `يحتاج إلى 14 يوماً مسجّلة، منها 5 قبل أول يوم و5 من بعده. حتى الآن: ${before} قبل، و${after} بعد.`,
+      `يحتاج إلى 14 يوماً مسجّلاً، منها 5 قبل أول يوم و5 من بعده. حتى الآن: ${before} قبله، و${after} بعده.`,
     trialNumbers: (since: string, before: string, after: string) => `من أول يوم (${since}): متوسط النفخة ${after}، مقابل ${before} قبله.`,
     trialVerdicts: {
       waiting: '',
@@ -761,9 +762,9 @@ export const ar = {
     plannedNext: (name: string, date: string, span: string | null) =>
       span === null
         ? `التالي حسب خطتك: «${name}» تبدأ اليوم.`
-        : `التالي حسب خطتك: «${name}» في ${date} (بعد ${span}). تنتهي المرحلة الحالية في اليوم السابق، والتوقّع أعلاه حتى ذلك اليوم.`,
+        : `التالي حسب خطتك: «${name}» في ${date} (بعد ${oblique(span)}). تنتهي المرحلة الحالية في اليوم السابق، والتوقّع أعلاه حتى ذلك اليوم.`,
     title: 'توقّع البرنامج',
-    atEnd: (date: string, span: string) => `بنهاية البرنامج: ${date} (بعد ${span})`,
+    atEnd: (date: string, span: string) => `بنهاية البرنامج: ${date} (بعد ${oblique(span)})`,
     weight: 'الوزن الاتجاهي',
     bodyFat: 'نسبة الدهون',
     band: (min: string, max: string) => `بالنطاق المستهدف ${min}–${max}`,
@@ -780,7 +781,7 @@ export const ar = {
     fatNever: 'الخصر لا يقترب منه',
     noWaistPace: 'يحتاج إلى قياسين للخصر',
     atWaist: (limit: string, current: string) => `عند خصر ≈ ${limit} سم (متوسط خصرك النظيف ${current})`,
-    on: (date: string, span: string) => `≈ ${date} (بعد ${span})`,
+    on: (date: string, span: string) => `≈ ${date} (بعد ${oblique(span)})`,
     reached: 'بلغته',
     fatMissing: {
       waist: 'توقّع الدهون يحتاج إلى قياس الخصر والرقبة.',
@@ -792,7 +793,7 @@ export const ar = {
     openProgram: 'تحديد الهدف',
     toGoal: {
       label: (kg: string) => `هدفك: ${kg} كغ`,
-      on: (date: string, span: string) => `نحو ${date} (بعد ${span}) بسرعتك في آخر أسبوعين.`,
+      on: (date: string, span: string) => `نحو ${date} (بعد ${oblique(span)}) بسرعتك في آخر أسبوعين.`,
       band: (from: string, to: string) => `بالمعدّل المستهدف: بين ${from} و${to}.`,
       never: 'بسرعتك في آخر أسبوعين لا تقترب منه.',
       early: (date: string) => `يُحسب الموعد من سرعتك أنت ابتداءً من ${date}، بعد أن تمرّ تقلبات الماء في الأسابيع الأولى.`,
@@ -827,7 +828,7 @@ export const ar = {
       status: {
         confirmed: (days: number) => `ثابت ${days} أيام متتالية على الأرقام النظيفة: وقت المرحلة التالية.`,
         at: (since: string, days: number) => `عنده منذ ${since}: يتأكّد بعد ${days} أيام متتالية.`,
-        near: (left: string) => `يقترب: ≈ بعد ${left}. تابع القياسات النظيفة.`,
+        near: (left: string) => `يقترب: ≈ بعد ${oblique(left)}. تابع القياسات النظيفة.`,
         unsure: (worth: string, need: number, days: number) => `لا بيانات كافية للتنبيه: ${worth} من ${need} قياسات خصر نظيفة في آخر ${days} أيام.`,
         unsureWeight: 'لا أوزان حديثة للتأكيد.',
       },
@@ -934,7 +935,7 @@ export const ar = {
     priorPct: (pct: string) => `كان ${pct}%`,
     noPrior: 'لا مقارنة سابقة',
     lastSession: (date: string) => `آخر جلسة مسجّلة: ${date}. «كان» هو تطورك في مدة مماثلة قبل الكرياتين.`,
-    waiting: (days: string) => `الحكم بعد ${days}.`,
+    waiting: (days: string) => `الحكم بعد ${oblique(days)}.`,
     verdictTitle: 'الحكم ينتظر',
     missing: {
       weight: 'يلزم 5 أوزان على الأقل من اليوم 15.',
@@ -1006,12 +1007,12 @@ export const ar = {
     yesterday: (diff: string) => `أمس: ${diff} سعرة عن هدف الأسبوع.`,
     onPlan: 'أنت على خطة الأسبوع، فالرقم هو هدفه نفسه.',
     over: (kcal: string, days: string, shift: string) =>
-      `أكلت هذا الأسبوع ${kcal} سعرة فوق الهدف، فتوزّعت على ${days} الباقية: ${shift} اليوم.`,
+      `أكلت هذا الأسبوع ${kcal} سعرة فوق الهدف، فتوزّعت على ما بقي منه (${days}): ${shift} اليوم.`,
     under: (kcal: string, days: string, shift: string) =>
-      `أكلت هذا الأسبوع ${kcal} سعرة أقل من الهدف، فتوزّعت على ${days} الباقية: ${shift} اليوم.`,
+      `أكلت هذا الأسبوع ${kcal} سعرة أقل من الهدف، فتوزّعت على ما بقي منه (${days}): ${shift} اليوم.`,
     limit: (kcal: string) =>
       `الرقم لا يتحرك أكثر من 10% في اليوم، فنحو ${kcal} سعرة لن تُعوَّض هذا الأسبوع؛ المراجعة الأسبوعية تأخذ وزنك بالحسبان.`,
-    unknown: (days: string) => `${days} بلا تسجيل كامل حُسبت كأنك أكلت الهدف.`,
+    unknown: (days: string) => `أيام بلا تسجيل كامل: ${days}. تُحسب كأنك أكلت فيها الهدف.`,
     sodium: (mg: string) => `الصوديوم اليوم ${mg} غ.`,
     sodiumUsual: (mg: string, usual: string) => `الصوديوم اليوم ${mg} غ، ومعتادك ${usual} غ.`,
     sodiumHigh: (mg: string, usual: string | null, water: string) =>
@@ -1030,7 +1031,7 @@ export const ar = {
     notFat: 'الماء لا يُحسب دهوناً، ولا يتغيّر هدف السعرات بسببه. لا تنقص أكلك.',
     unconfirmed: 'غير مؤكد',
     headline: (direction: 'up' | 'down', kg: string, days: string) =>
-      `وزنك ${direction === 'up' ? 'أعلى' : 'أقل'} من اتجاه الأسابيع الماضية بـ ${kg} كغ، منذ ${days}. قفزة مفاجئة كهذه لا تُحسب زيادة أو خسارة حقيقية إلا إذا استمرت أكثر من أسبوع.`,
+      `وزنك ${direction === 'up' ? 'أعلى' : 'أقل'} من اتجاه الأسابيع الماضية بـ ${kg} كغ، منذ ${oblique(days)}. قفزة مفاجئة كهذه لا تُحسب زيادة أو خسارة حقيقية إلا إذا استمرت أكثر من أسبوع.`,
     causeNames: {
       carbs: 'الكارب والغلايكوجين',
       sodium: 'الصوديوم واحتباس الماء',
@@ -1146,7 +1147,7 @@ export const ar = {
     settingsSubtitle: 'السعرات على الإفطار والسحور، والماء بينهما، حسب المغرب والفجر',
     day: (n: number | null) => (n === null ? 'يوم صيام' : `اليوم ${n} من رمضان`),
     before: (days: string, date: string) =>
-      `رمضان بعد ${days} (${date}). يعمل الوضع وحده: سعراتك وبروتينك على الإفطار ووجبة منتصف الليل والسحور، وتذكير بالماء بينها حسب أذان المغرب والفجر.`,
+      `رمضان بعد ${oblique(days)} (${date}). يعمل الوضع وحده: سعراتك وبروتينك على الإفطار ووجبة منتصف الليل والسحور، وتذكير بالماء بينها حسب أذان المغرب والفجر.`,
     eve: (fajr: string) => `الليلة أول سحور: كُل قبل الفجر (${fajr}) بـ 45 دقيقة على الأقل، واشرب الماء معه.`,
     times: (maghrib: string, fajr: string, window: string) => `المغرب ${maghrib}، الفجر ${fajr}، نافذة الأكل ${window}`,
     meals: { iftar: 'الإفطار', midnight: 'وجبة منتصف الليل', suhoor: 'السحور' } satisfies Record<RamadanMeal, string>,
@@ -1232,7 +1233,7 @@ export const ar = {
         .filter((s) => s !== null)
         .join('، '),
     briefEve: (fajr: string) => `الليلة أول سحور: قبل الفجر ${fajr}`,
-    briefBefore: (days: string) => `رمضان بعد ${days}: وضع رمضان يعمل وحده`,
+    briefBefore: (days: string) => `رمضان بعد ${oblique(days)}: وضع رمضان يعمل وحده`,
   },
   travel: {
     title: 'وضع السفر',
@@ -1243,9 +1244,9 @@ export const ar = {
     proteinDone: 'تمّ هدف البروتين',
     stepsDone: 'تمّ هدف الخطوات',
     noData: 'لم يصل شيء اليوم بعد',
-    endsIn: (days: string, date: string) => `ينتهي السفر بعد ${days} (${date})`,
+    endsIn: (days: string, date: string) => `ينتهي السفر بعد ${oblique(days)} (${date})`,
     returnNext: 'بعد الرجوع: أسبوع عند احتياجك مع عدّ السعرات من جديد، ثم يعود العجز.',
-    returnWeek: (days: string, date: string) => `أسبوع الرجوع: سعراتك عند احتياجك. يعود العجز بعد ${days} (${date}).`,
+    returnWeek: (days: string, date: string) => `أسبوع الرجوع: سعراتك عند احتياجك. يعود العجز بعد ${oblique(days)} (${date}).`,
     brief: (protein: string, steps: string) => `وضع السفر: ${protein} غ بروتين و${steps} خطوة اليوم، بلا عدّ للسعرات`,
   },
   phasePlan: {
@@ -1254,7 +1255,7 @@ export const ar = {
     empty: 'لا مراحل مخطَّطة بعد. أضف مراحلك بتواريخها، فتنتقل السعرات وحدها في بداية كل مرحلة.',
     plan: 'خطّط مراحلك',
     current: 'الآن',
-    endsIn: (days: string, date: string) => `تنتهي بعد ${days} (${date})`,
+    endsIn: (days: string, date: string) => `تنتهي بعد ${oblique(days)} (${date})`,
     endsToday: 'تنتهي اليوم',
     open: 'مفتوحة بلا تاريخ نهاية',
     openFrom: (date: string) => `ابتداءً من ${date}`,
@@ -1308,7 +1309,7 @@ export const ar = {
     advance: (name: string) => `قدّم «${name}» إلى الغد`,
     advanceBrief: (name: string) => `وصلت إلى حدّ الدهون قبل نهاية المرحلة: تقدّم «${name}» إلى الغد؟`,
     advanced: (name: string) => `«${name}» تبدأ غداً.`,
-    briefSoon: (name: string, days: string) => `بعد ${days} تبدأ «${name}»: السعرات تنتقل وحدها وبالتدريج`,
+    briefSoon: (name: string, days: string) => `بعد ${oblique(days)} تبدأ «${name}»: السعرات تنتقل وحدها وبالتدريج`,
     briefToday: (name: string, kcal: string | null) => (kcal === null ? `اليوم بدأت «${name}»` : `اليوم بدأت «${name}»: هدف اليوم ${kcal} سعرة، وينتقل بالتدريج`),
   },
   /** Why a program isn't started for this body. */

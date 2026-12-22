@@ -2,7 +2,7 @@
 appId: io.github.moustafa04.kilonar
 name: An ordinary day
 ---
-- launchApp: { clearState: false, stopApp: false }
+- launchApp: { clearState: false, stopApp: false, permissions: { all: unset } }
 
 - openLink: kilonar:///gym?section=workout
 - extendedWaitUntil: { visible: 'Start a workout', timeout: 10000 }

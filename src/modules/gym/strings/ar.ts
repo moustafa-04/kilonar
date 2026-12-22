@@ -1,4 +1,5 @@
 import { APP_NAME } from '@/core/app-info';
+import { oblique } from '@/core/i18n/arabic';
 import { type CountWords, formatCount } from '@/core/i18n/format';
 
 import type { ComparePeriod } from '../logic/compare';
@@ -112,7 +113,7 @@ export const ar = {
     basis:
       'نسبة من حملك المعتاد: أعلى نقطة في أسبوعك العادي = 50%. كل مجموعة = معامل التمرين لكل مفصل × شدّتها (مقارنةً بأفضل ما رفعته في 8 أسابيع)، ويتلاشى نصفها كل 48 ساعة لأسفل الظهر و36 لباقي المفاصل. تقدير تدريبي وليس تشخيصاً طبياً.',
     until: (date: string) => `حتى آخر حصة مسجّلة: ${date}.`,
-    needDays: (days: string) => `يحتاج إلى ${days} إضافية من سجل التمارين ليعرف حملك المعتاد.`,
+    needDays: (days: string) => `ينقصه ${days} من سجل التمارين ليعرف حملك المعتاد.`,
     needSessions: (n: number) => `يحتاج إلى حصص أكثر في آخر 8 أسابيع ليعرف حملك المعتاد (ينقصه ${n}).`,
   },
   volume: {
@@ -143,7 +144,7 @@ export const ar = {
     },
   },
   plateaus: {
-    since: (days: string) => `آخر رقم قياسي قبل ${days}`,
+    since: (days: string) => `آخر رقم قياسي قبل ${oblique(days)}`,
   },
   sniper: {
     title: 'قنّاص الثبات',
@@ -415,7 +416,7 @@ export const ar = {
     from: (set: string, date: string) => `من ${set} في ${date}`,
     left: 'الباقي',
     done: 'وصلت',
-    changeOver: (weeks: string) => `التغيّر في ${weeks}`,
+    changeOver: (weeks: string) => `التغيّر في ${oblique(weeks)}`,
     heaviest: 'أثقل وزن رفعته فعلاً',
     goalLine: (kg: string) => `الهدف ${kg}`,
     legendEstimate: 'مقدّر، أفضل مجموعة في الأسبوع',

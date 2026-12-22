@@ -40,9 +40,9 @@ for walk in "$@"; do
       adb shell cmd locale set-app-locales $app --user 0 --locales $words > /dev/null 2>&1 || true
       ;;
     import)
-      id=$(adb shell "content query --uri content://media/external/file --projection _id --where \"_display_name='hevy.csv'\"" | grep -o '_id=[0-9]*' | head -1 | cut -d= -f2)
+      # Shared from the phone's own files, with the app closed.
       adb shell am force-stop $app
-      adb shell am start -a android.intent.action.SEND -t text/csv --eu android.intent.extra.STREAM "content://media/external/file/$id" --grant-read-uri-permission -p $app
+      adb shell am start -a android.intent.action.VIEW_DOWNLOADS
       ;;
   esac
   (cd walk && maestro test -e WORDS=$words --debug-output "$name" --flatten-debug-output "../.maestro/$flow.yaml") || {
